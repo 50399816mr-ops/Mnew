@@ -1,0 +1,73 @@
+name: فحص ملفات EXE على ويندوز
+
+on:
+  push:
+    branches: [ 'claude/e2e-test' ]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  e2e:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [portable, setup]
+    env:
+      PYTHONUTF8: '1'
+      BUILD_RUN: '53113422644'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.kind }}-exe
+          path: pkg
+          run-id: ${{ env.BUILD_RUN }}
+          github-token: ${{ github.token }}
+      - name: فحص النسخة المحمولة
+        if: matrix.kind == 'portable'
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\اختبار النسخة المحمولة"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item pkg\*.exe $dir
+          $exe = (Get-ChildItem $dir -Filter *.exe).FullName
+          python tests-e2e\run.py exe $exe portable
+          exit $LASTEXITCODE
+      - name: التنصيب ثم الفحص ثم إلغاء التثبيت
+        if: matrix.kind == 'setup'
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem pkg -Filter *.exe).FullName
+          $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+          "setup exit code: $($p.ExitCode)"
+          $dir = "$env:LOCALAPPDATA\Programs\Master-Leader"
+          $fail = 0
+          function chk($name, $ok) { if ($ok) { "PASS $name" } else { "FAIL $name"; $script:fail = 1 } }
+          chk 'installed exe' (Test-Path "$dir\Master-Leader.exe")
+          chk 'desktop shortcut' (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Master-Leader.lnk")
+          chk 'uninstall registry entry' (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Master-Leader')
+          python tests-e2e\run.py exe "$dir\Master-Leader.exe" setup
+          if ($LASTEXITCODE -ne 0) { $fail = 1 }
+          $data = @(Get-ChildItem $dir -Filter *.xlsx | ForEach-Object Name)
+          $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+          chk 'reinstall over existing version' ($p.ExitCode -eq 0)
+          chk 'data kept after reinstall' (@(Get-ChildItem $dir -Filter *.xlsx).Count -ge $data.Count -and $data.Count -gt 0)
+          Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait
+          $t = 0; while ((Test-Path "$dir\Master-Leader.exe") -and $t -lt 60) { Start-Sleep 1; $t++ }
+          chk 'uninstall removes program' (-not (Test-Path "$dir\Master-Leader.exe"))
+          chk 'uninstall removes shortcut' (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Master-Leader.lnk"))
+          chk 'uninstall keeps data' (@(Get-ChildItem $dir -Filter *.xlsx -ErrorAction SilentlyContinue).Count -gt 0)
+          exit $fail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-${{ matrix.kind }}
+          path: tests-e2e/out
