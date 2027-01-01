@@ -12,7 +12,7 @@ for size,label in (('58','58mm'),('80','80mm'),('a4','طابعة عادية'),('
         ck('print %s creates a PDF'%size, bool(new) and os.path.getsize(max(new))>3000, (len(new), toast()[:150]))
         for p in new:
             import shutil, re; shutil.copy(p, os.path.join(OUT,'print_%s.pdf'%size))
-            raw=open(p,'rb').read(); import base64; b=base64.b64encode(raw).decode(); print('\n'.join('B64 %s %05d %s'%(size,i//3000,b[i:i+3000]) for i in range(0,len(b),3000)),flush=True); print('PDF',size,'pages',len(re.findall(rb'/Type\s*/Page\b',raw)),'box',re.findall(rb'/MediaBox\s*\[([^\]]*)\]',raw)[:1], flush=True)
+            raw=open(p,'rb').read(); import base64; b=base64.b64encode(raw).decode(); n=len(re.findall(rb'/Type\s*/Page\b',raw)); size!='a4' and ck('%s: each receipt on one page (2 receipts + summary)'%size, n==3, n); print('\n'.join('B64 %s %05d %s'%(size,i//3000,b[i:i+3000]) for i in range(0,len(b),3000)),flush=True); print('PDF',size,'pages',len(re.findall(rb'/Type\s*/Page\b',raw)),'box',re.findall(rb'/MediaBox\s*\[([^\]]*)\]',raw)[:1], flush=True)
     except Exception as e:
         print('DETAIL', str(e)[:1500])
         print('STATE', J("JSON.stringify({cls:document.body.className+'|'+document.documentElement.className,modals:[...document.querySelectorAll('.modal-backdrop.open,#r23Pop.open')].map(m=>m.id+': '+m.innerText.slice(0,200))})"))
