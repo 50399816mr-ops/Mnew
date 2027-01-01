@@ -101,7 +101,7 @@ const svc = new DbService({ dbPath });
 
 check('اسم ملف القاعدة بجانب Excel واضح ولا يتعارض', () => {
   assert.strictEqual(dbPathForExcel('/a/b/بيانات_المخزون_والمبيعات.xlsx'),
-    '/a/b/بيانات_المخزون_والمبيعات - قاعدة بيانات Master-Leader.db');
+    path.join('/a/b', 'بيانات_المخزون_والمبيعات - قاعدة بيانات Master-Leader.db'));
 });
 
 let report;
