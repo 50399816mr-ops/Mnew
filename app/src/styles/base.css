@@ -849,3 +849,6 @@
         page-break-after: avoid !important;
       }
     }
+
+/* شريط التحذير لا يغطي أزرار النوافذ المفتوحة، ويعود للظهور بعد إغلاقها */
+body:has(.modal-backdrop.open) #persistentWarningBanner, body:has(#r23Pop.open) #persistentWarningBanner { z-index: 0 !important; }

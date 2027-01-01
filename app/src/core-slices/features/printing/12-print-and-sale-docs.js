@@ -248,6 +248,11 @@
       const printArea = document.getElementById('printInvoiceArea');
       const rootEl = document.documentElement;
       rootEl.classList.remove('print-multi', 'print-thermal-80', 'print-thermal-58');
+      // الشاشة مكبَّرة/مصغَّرة بـzoom والطباعة بلا تكبير: القياس يتم عند 1
+      // وإلا خرج طول ورقة الكاشير أقصر من الفاتورة فانقطعت على ورقتين
+      const screenZoom = rootEl.style.getPropertyValue('zoom');
+      const screenZoomPriority = rootEl.style.getPropertyPriority('zoom');
+      rootEl.style.setProperty('zoom', '1', 'important');
 
       if (mode === 'roll80' || mode === 'roll58') {
         const is80 = mode === 'roll80';
@@ -299,6 +304,7 @@
       window.addEventListener('afterprint', cleanup);
       fitPrintTextToCells(printArea, mode);
       if (mode !== 'roll80' && mode !== 'roll58') layoutMultiA4Docs(printArea);
+      rootEl.style.setProperty('zoom', screenZoom, screenZoomPriority);
       // الطباعة في عارض PDF أو المتصفح كما في تطبيق المواعيد، والرجوع لنافذة الطباعة عند التعذر
       // qa43: كاشير 80/58 بمقاس الرول نفسه ومن أعلى الصفحة (هامش علوي صفر)
       const _rollPayload = (mode === 'roll80' || mode === 'roll58')
