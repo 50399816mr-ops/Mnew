@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": false,
+    "strict": false,
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["app/src/**/*.js", "app/src/**/*.d.ts"],
+  "exclude": ["app/src/core-slices", "app/src/core.bundle.js"]
+}

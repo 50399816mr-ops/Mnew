@@ -1,0 +1,71 @@
+{
+  "author": "Master-Leader",
+  "build": {
+    "appId": "com.masterleader.pos",
+    "asar": true,
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "fileIO.js",
+      "sharedFile.js",
+      "sharedLog.js",
+      "sqliteProbe.js",
+      "dbWorker.js",
+      "dbExcel.js",
+      "dbService.js",
+      "app/**/*",
+      "accessExport.js",
+      "accessExport.ps1",
+      "accessReader.cjs",
+      "!app/src/core-slices/**",
+      "!app/src/types/**"
+    ],
+    "portable": {
+      "artifactName": "Master-Leader-Portable-${version}.exe"
+    },
+    "productName": "Master-Leader",
+    "win": {
+      "icon": "build/icon.png",
+      "signAndEditExecutable": true,
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "portable"
+        }
+      ]
+    },
+    "copyright": "Master-Leader"
+  },
+  "description": "نظام إدارة المخازن والمبيعات والموردين — Master-Leader (EXE + Excel)",
+  "devDependencies": {
+    "electron": "35.7.5",
+    "electron-builder": "25.1.8",
+    "typescript": "^5.9.3"
+  },
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "name": "master-leader",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/fileIO.test.js && node test/reconcile.test.js && node test/dbService.test.js && node test/dbPrimary-qa64.test.js",
+    "dist:payload": "electron-builder --win portable dir",
+    "dist:portable": "electron-builder --win portable",
+    "dist:dir": "electron-builder --win dir",
+    "dist:setup": "cd build && makensis installer.nsi",
+    "dist": "npm run dist:payload && npm run dist:setup",
+    "assemble": "node tools/assemble-renderer.js",
+    "check:bundle": "node tools/assemble-renderer.js --check",
+    "check:types": "tsc -p jsconfig.json --noEmit"
+  },
+  "version": "1.0.0",
+  "overrides": {
+    "ip-address": "10.0.1"
+  }
+}

@@ -1,0 +1,286 @@
+/* طباعة الكاشير والرول وA4 — منقول حرفياً من index.html الأصلي (أسطر 1035-1242) بترتيب الشلال نفسه */
+    /* ===== طباعة الكاشير / الرول الحراري (80mm / 58mm) ===== */
+    .print-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .print-choice-card {
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+    body.light-mode .print-choice-card {
+      background: rgba(241, 245, 249, 0.9);
+    }
+    .print-choice-card:hover {
+      border-color: var(--color-yellow);
+      transform: translateY(-2px);
+      background: rgba(250, 204, 21, 0.14);
+    }
+    .print-choice-icon { font-size: 2.2rem; line-height: 1; }
+    .print-choice-title { font-weight: 900; font-size: 1rem; color: var(--color-yellow); }
+    body.light-mode .print-choice-title { color: #1e3a8a; }
+    .print-choice-desc { font-size: 0.78rem; opacity: 0.85; line-height: 1.35; }
+
+    .thermal-receipt {
+      direction: rtl;
+      font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+      color: #000000;
+      background: #ffffff;
+      margin: 0 auto;
+      padding: 4px 2px;
+      box-sizing: border-box;
+      max-width: 100%;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+    /* qa43: عرض المعاينة والطباعة بمقاس رول الطابعة نفسه، والفاتورة من أعلى الصفحة */
+    .thermal-receipt.roll-80 { width: 80mm; font-size: 11px; }
+    .thermal-receipt.roll-58 { width: 58mm; font-size: 9.5px; }
+    .thermal-receipt .tr-header { text-align: center; border-bottom: 1.5px dashed #000; padding-bottom: 5px; margin-bottom: 6px; }
+    .thermal-receipt .tr-title { max-width: 100%; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; font-size: min(1.25em, 40px); line-height: 1.1; font-weight: 900; margin: 0 0 2px; }
+    .thermal-receipt .tr-subtitle { font-size: 0.95em; font-weight: 700; margin: 0; }
+    .thermal-receipt .tr-meta { font-size: 0.9em; margin-bottom: 6px; border-bottom: 1px dashed #000; padding-bottom: 5px; }
+    .thermal-receipt .tr-meta-row { display: flex; justify-content: space-between; gap: 4px; margin: 1px 0; font-weight: 700; max-width: 100%; }
+    .thermal-receipt .tr-meta-row > span, .thermal-receipt .tr-total-row > span {
+      min-width: 0; max-width: 100%; overflow: hidden;
+      overflow-wrap: anywhere; word-break: break-word; hyphens: none;
+    }
+    .thermal-receipt table.tr-table { width: 100%; max-width: 100%; box-sizing: border-box; table-layout: fixed; border-collapse: collapse; margin: 4px 0 6px; font-size: 0.88em; }
+    /* جدول شبكي كامل مثل فواتير A4: حدود لكل خلية وترويسة مظللة */
+    .thermal-receipt table.tr-table th,
+    .thermal-receipt table.tr-table td {
+      box-sizing: border-box;
+      max-width: 0;
+      overflow: hidden;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      hyphens: none;
+      border: 1px solid #000;
+      text-align: center;
+      vertical-align: top;
+      line-height: 1.0;
+    }
+    .thermal-receipt table.tr-table th {
+      background: #eee;
+      print-color-adjust: exact; -webkit-print-color-adjust: exact;
+      padding: 3px 4px;
+      font-size: 0.92em;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+    }
+    .thermal-receipt table.tr-table td {
+      padding: 2px 4px;
+      font-size: 0.96em;
+      letter-spacing: -0.2px;
+    }
+    .thermal-receipt.roll-58 table.tr-table th,
+    .thermal-receipt.roll-58 table.tr-table td { padding-left: 1px; padding-right: 1px; }
+    .thermal-receipt.roll-58 table.tr-table th { font-size: 0.85em; padding-top: 2px; padding-bottom: 2px; }
+    .thermal-receipt.roll-58 .tr-grand { font-size: 1.02em; }
+    .thermal-receipt .tr-total-row > span:last-child { white-space: nowrap; flex: none; overflow: visible; }
+    .thermal-receipt .tr-total-row > span:first-child { flex: 1 1 auto; min-width: 0; }
+    .thermal-receipt table.tr-table td.tr-name {
+      text-align: right; font-weight: 700; line-height: 1.0; margin: 0;
+      padding-top: 1px; padding-bottom: 1px; vertical-align: top;
+    }
+    /* اسم الصنف: سطر واحد قدر الإمكان، وبحد أقصى سطرين دون إخلال بباقي الأعمدة */
+    .inv-print-table { table-layout: fixed; width: 100%; max-width: 100%; box-sizing: border-box; }
+    .inv-print-table th, .inv-print-table td {
+      box-sizing: border-box;
+      max-width: 0;
+      overflow: hidden;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      hyphens: none;
+      padding: 2px 3px !important;
+      line-height: 1.0; vertical-align: top;
+      letter-spacing: -0.2px;
+    }
+    .inv-print-table th { font-size: 0.92em; }
+    /* qa57: الجرد التفصيلي على الشاشة فقط بحشوة الجداول العامة 7x10؛
+       الطباعة والمعاينة خارج #jrResult فتبقيان 2x3 كما هما */
+    #jrResult .inv-print-table th, #jrResult .inv-print-table td { padding: 7px 10px !important; }
+    .inv-nowrap { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+    .inv-item-name {
+      display: block; max-height: none;
+      overflow: hidden; white-space: normal; overflow-wrap: anywhere; word-break: break-word; hyphens: none;
+      line-height: 1.0; text-align: right; margin: 0; padding: 0;
+    }
+    /* العلامة المائية خلف محتوى الفاتورة */
+    .inv-watermark-wrap { position: relative; overflow: hidden; isolation: isolate; }
+    .inv-watermark {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+      print-color-adjust: exact; -webkit-print-color-adjust: exact;
+    }
+    .inv-watermark-text {
+      transform: rotate(-30deg); font-weight: 900; color: #555;
+      white-space: nowrap; text-align: center; line-height: 1.1;
+      print-color-adjust: exact; -webkit-print-color-adjust: exact;
+    }
+    .inv-watermark img {
+      max-width: 75%; max-height: 75%; object-fit: contain;
+      print-color-adjust: exact; -webkit-print-color-adjust: exact;
+    }
+    .inv-watermark.inv-watermark-thermal img { filter: grayscale(1); max-width: 85%; }
+    .inv-watermark-content { position: relative; z-index: 1; }
+    /* الباركود في خلية مستقلة على يمين اسم الصنف (قبل الاسم في ترتيب RTL) */
+    .thermal-receipt table.tr-table td.tr-barcode, .inv-print-table td.inv-barcode {
+      unicode-bidi: plaintext; direction: ltr; text-align: center;
+      overflow-wrap: anywhere; word-break: break-word; hyphens: none; line-height: 1.0;
+    }
+    /* أثناء قياس ملاءمة النص: سطر واحد قسري لقياس العرض الحقيقي للنص */
+    .inv-fitting table.tr-table th, .inv-fitting table.tr-table td,
+    .inv-fitting table.inv-print-table th, .inv-fitting table.inv-print-table td,
+    .inv-fitting .inv-item-name {
+      white-space: nowrap !important; overflow: visible !important;
+      max-height: none !important; overflow-wrap: normal !important; word-break: normal !important;
+    }
+    .thermal-receipt table.tr-table td.tr-unit {
+      white-space: normal; overflow-wrap: anywhere; word-break: break-word; hyphens: none; line-height: 1.0;
+      font-size: 0.95em; letter-spacing: -0.2px;
+    }
+    .thermal-receipt .tr-totals { max-width: 100%; overflow: hidden; border-top: 1.5px dashed #000; padding-top: 5px; margin-top: 4px; font-weight: 900; font-size: 1.02em; }
+    .thermal-receipt .tr-total-row { display: flex; justify-content: space-between; gap: 4px; margin: 2px 0; max-width: 100%; }
+    .thermal-receipt .tr-grand {
+      font-size: 1.18em;
+      border-top: 1.5px solid #000;
+      border-bottom: 1.5px solid #000;
+      padding: 4px 0;
+      margin: 4px 0;
+    }
+    .thermal-receipt .tr-footer { max-width: 100%; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; text-align: center; font-size: 0.85em; margin-top: 8px; border-top: 1px dashed #000; padding-top: 5px; font-weight: 700; }
+
+    @media print {
+      html.print-thermal-80, html.print-thermal-58 {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      html.print-thermal-80 body, html.print-thermal-58 body {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+      html.print-thermal-80 #printInvoiceArea,
+      html.print-thermal-58 #printInvoiceArea {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+      }
+      html.print-thermal-80 #printInvoiceArea > *,
+      html.print-thermal-58 #printInvoiceArea > * {
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+      }
+      /* عرض الإيصال = عرض منطقة الطباعة نفسها (عرض الرول ناقص هوامش @page) فلا يتجاوز الرول أبداً */
+      html.print-thermal-80 .thermal-receipt, html.print-thermal-58 .thermal-receipt { width: 100% !important; max-width: 100% !important; }
+      /* بداية الصفحة لا وسطها */
+      html.print-thermal-80 body, html.print-thermal-58 body { display: block !important; vertical-align: top !important; }
+      html.print-thermal-80 #printInvoiceArea, html.print-thermal-58 #printInvoiceArea {
+        position: static !important; top: auto !important; left: auto !important; right: auto !important;
+        margin-top: 0 !important; padding-top: 0 !important; vertical-align: top !important; }
+      html.print-thermal-80 .thermal-receipt, html.print-thermal-58 .thermal-receipt {
+        margin-top: 0 !important; vertical-align: top !important; }
+    }
+
+
+    /* qa60 (طلب محمد): نافذة عرض الطباعة قبل الطباعة بحجم الشاشة كلها،
+       تُرى محتويات السند وأنواع الطابعات بالأسفل تظهر دائماً بلا تمرير
+       للنافذة نفسها — التمرير داخل صندوق المعاينة فقط. */
+    #printChoiceModal { padding: 0; }
+    #printChoiceModal .modal-card.print-choice-card-full {
+      width: 100%; height: 100%; max-width: none; max-height: none;
+      display: flex; flex-direction: column; overflow: hidden;
+      padding: 12px 14px; box-sizing: border-box; border-radius: 0;
+    }
+    #printChoiceModal #printPreviewBox { flex: 1 1 auto; min-height: 0; }
+    #printChoiceModal .print-choice-grid { flex: none; margin: 4px 0; }
+    #printChoiceModal .actions-row { flex: none; }
+    #printChoiceModal .page-title-blue,
+    #printChoiceModal .print-preview-modes { flex: none; }
+    #printPreviewBox .a4-preview-inner { margin: 0 auto; }
+    body:has(#printChoiceModal.open) { overflow: hidden; }
+
+    /* qa62 (طلب محمد من لقطات الهاتف): جدول الجرد نصوصه كاملة لا تلامس
+       الحدود — حشوة مريحة وارتفاع سطر واضح في المعاينة والطباعة والكاشير */
+    table.jr-print-table th, table.jr-print-table td {
+      padding: 5px 6px !important; line-height: 1.3;
+    }
+    .thermal-receipt table.jr-print-table th,
+    .thermal-receipt table.jr-print-table td { padding: 3px 2px !important; line-height: 1.2; }
+    /* qa62: أزرار اختيار الطابعة قصيرة أسفل الجدول ظاهرة دائماً (هاتف وكمبيوتر) */
+    #printChoiceModal .print-choice-grid {
+      grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0;
+    }
+    #printChoiceModal .print-choice-card {
+      padding: 7px 4px; gap: 4px; border-radius: 10px;
+      flex-direction: row; justify-content: center;
+    }
+    #printChoiceModal .print-choice-icon { font-size: 1.15rem; }
+    #printChoiceModal .print-choice-title { font-size: 0.88rem; white-space: nowrap; }
+    #printChoiceModal .print-choice-desc { display: none; }
+    #printChoiceModal .print-preview-modes button { padding: 5px 12px; }
+    #printChoiceModal .actions-row { margin: 2px 0; }
+    #printChoiceModal .actions-row button { padding: 5px 18px; }
+
+    /* qa63 (قاعدة محمد 05:42): اختيار نوع الطابعة ثابت تحت بيانات الطباعة
+       مباشرة، ثابت مهما تحرك شريط تمرير المعاينة، والصفحة لا تكون طويلة —
+       التمرير داخل صندوق المعاينة وحده، وبقية النافذة ثابتة بملء الشاشة
+       في كل الأنواع (A4/80/58) هاتفاً وكمبيوتراً. */
+    #printChoiceModal .modal-card.print-choice-card-full {
+      /* لا 100dvh: زووم التناسق يجعلها شريطاً وسط شاشة الهاتف؛
+         ١٠٠٪ من الخلفية الثابتة تملأ المشهد هاتفاً وكمبيوتراً */
+      height: 100%; max-height: 100%; overflow: hidden;
+    }
+    #printChoiceModal #printPreviewBox {
+      flex: 1 1 auto; min-height: 0; overflow: auto; margin-bottom: 6px !important;
+    }
+    #printChoiceModal .print-choice-grid,
+    #printChoiceModal .actions-row {
+      flex: none; position: relative; z-index: 2;
+    }
+    @media (max-width: 640px) {
+      #printChoiceModal .modal-card.print-choice-card-full { padding: 8px; }
+      #printChoiceModal .page-title-blue { font-size: 1.05rem; margin-bottom: 4px !important; }
+      #printChoiceModal .print-preview-modes { margin-bottom: 4px !important; }
+      #printChoiceModal .print-preview-modes button { padding: 4px 10px; }
+      #printChoiceModal .print-choice-card { padding: 6px 2px; }
+      #printChoiceModal .print-choice-title { font-size: 0.8rem; }
+      #printChoiceModal .print-choice-icon { font-size: 1rem; }
+    }
+    /* لا تُكسر كلمة على سطرين في أي مطبوعة: الملاءمة تصغّر الخط حتى تسع الكلمة خليتها */
+    .thermal-receipt table.tr-table th, .thermal-receipt table.tr-table td,
+    .thermal-receipt table.tr-table td.tr-name, .thermal-receipt table.tr-table td.tr-unit,
+    .thermal-receipt table.tr-table td.tr-barcode, .thermal-receipt .tr-meta-row > span, .thermal-receipt .tr-total-row > span,
+    .inv-print-table th, .inv-print-table td, .inv-print-table td.inv-barcode, .inv-item-name, .inv-nowrap {
+      overflow-wrap: normal; word-break: normal; hyphens: none;
+    }
+    .thermal-receipt table.tr-table tr.tr-name-row td { border-bottom: none; text-align: right; }
+    .thermal-receipt table.tr-table tr.tr-name-row + tr td { border-top: none; }
+
+    /* كاشير: كل فاتورة تبدأ من أول الصفحة */
+    .thermal-receipt .tr-page-break { break-after: page; page-break-after: always; height: 0; margin: 0; border-top: 2px dashed #000; }
+    @media print { .thermal-receipt .tr-page-break { border: 0; } }

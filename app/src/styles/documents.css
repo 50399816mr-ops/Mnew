@@ -1,0 +1,257 @@
+/* شاشات السندات (الجولة 23) — منقول حرفياً من index.html الأصلي (أسطر 19876-20095) بترتيب الشلال نفسه */
+.r23-wrap{display:flex;flex-direction:column;gap:8px}
+.r23-side{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;order:2}
+.r23-side button{padding:11px 18px;font-weight:800;border-radius:10px;border:2px solid #0f766e;background:#facc15;color:#0f172a;cursor:pointer;font-size:1rem}
+.r23-side button:disabled{opacity:.38;cursor:not-allowed}
+.r23-main{order:1;flex:1;min-height:0;min-width:0;width:100%;display:flex;flex-direction:column}
+.r23-title{text-align:center;font-weight:900;font-size:1.3rem;padding:10px;border:2px solid #94a3b8;border-radius:8px;margin-bottom:8px;background:var(--title-bg-color,#eef2f7);color:var(--title-font-color,#0f172a);flex:none}
+.r23-table{width:100%;border-collapse:collapse;background:#fff;color:#0f172a;font-size:1rem}
+.r23-table th,.r23-table td{border:1px solid #64748b;padding:7px 10px;text-align:center;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+.r23-table thead th{background:var(--table-header-bg,#d9f99d);color:var(--table-header-font,#0f172a);font-weight:900;position:sticky;top:0;z-index:3}
+.r23-table thead tr.r23-searchrow td{position:sticky;top:0;z-index:4}
+.r23-table thead tr.r23-searchrow + tr th{top:52px}
+.r23-table tbody tr{cursor:pointer}
+.r23-table tbody tr.r23-sel td{background:#67e8f9 !important}
+.r23-table tbody tr.r25-empty{cursor:default}
+.r23-table tbody tr.r25-empty td{height:40px;background:#fff}
+.r23-table input,.r23-table select,.r23-table textarea{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid #94a3b8;border-radius:5px;background:#fef9c3;text-align:center;font-size:1rem;min-height:38px;font-family:inherit}
+.r23-table textarea{resize:none;overflow:hidden;line-height:1.4;field-sizing:content;max-height:110px}
+.r23-xwrap textarea{padding-left:24px !important}
+.r23-xwrap.has-arrow textarea{padding-right:26px !important}
+.r23-searchrow td{background:#fef9c3;padding:4px 6px}.r23-searchrow input,.r23-bar input{background:#fef9c3;color:#0f172a}
+.r23-scroll{overflow:auto;flex:1;min-height:110px;border:2px solid #64748b;background:#fff}
+.r23-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;flex:none}
+.r23-bar label{font-weight:800;font-size:1.02rem}
+.r23-bar input,.r23-bar select{padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#fef9c3;font-size:1rem;min-height:38px;box-sizing:border-box}
+.r23-btn{padding:11px 18px;font-weight:800;border-radius:9px;border:2px solid #0f766e;background:var(--color-yellow,#facc15);color:var(--btn-font-color,#0f172a);cursor:pointer;font-size:1rem}
+.r23-btn:disabled{opacity:.38;cursor:not-allowed}
+.r23-tot{flex:none;font-weight:900;border:2px solid #64748b;background:#cffafe;color:#0f172a;margin-top:0}
+.r23-tot table{width:100%;border-collapse:collapse;font-size:1.05rem}
+.r23-tot td{border:1px solid #64748b;padding:8px 11px;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.r25-btnbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:9px 0 2px;flex:none}
+.r23-msg{font-weight:900;color:#b91c1c}
+.r23-pop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:2147483100;display:none;align-items:center;justify-content:center}
+.r23-pop.open{display:flex}
+.r23-popbox{background:#f8fafc;color:#0f172a;border-radius:12px;padding:14px;width:min(760px,94vw);max-height:88vh;overflow:auto}
+/* × واحدة فقط يسار خلية الكتابة، والسهم داخل الخلية على اليمين */
+#r23Screen input{background-image:none !important;padding-left:8px !important}
+#r23Screen .r23-xwrap input{padding-left:24px !important}
+.r23-table select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230f172a' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;padding-right:24px}
+.r23-xwrap{position:relative;display:block;width:100%}
+.r23-x{position:absolute;left:3px;top:50%;transform:translateY(-50%);color:#dc2626;font-weight:900;cursor:pointer;background:none;border:none;font-size:16px;padding:0 3px;z-index:2;line-height:1}
+.r23-arrow{position:absolute;right:3px;top:50%;transform:translateY(-50%);color:#0f172a;font-weight:900;cursor:pointer;background:none;border:none;font-size:15px;padding:0 3px;z-index:2;line-height:1}
+.r23-xwrap input{padding-left:24px !important}
+.r23-xwrap.has-arrow input{padding-right:26px !important}
+.r23-bar .r23-xwrap{display:inline-block;width:auto}
+.r23-bar .r23-xwrap input{width:190px}
+.r23-bar .r23-xwrap.wide input{width:min(340px,70vw)}
+.r25-doc-table{min-width:min(1020px,100%);max-width:100%;box-sizing:border-box}
+.r26-doc .r23-scroll{overflow-x:hidden}
+.r23-tot .r25-doc-table{width:100%}
+.r25-list-table{min-width:760px}
+.r25-inq-scroll{flex:none;height:320px}
+.r25-detail{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;flex:none}
+.r25-detail>div{flex:1 1 340px;min-width:0}
+.r25-detail .r23-title{font-size:1.05rem;padding:6px;margin-bottom:6px}
+.r25-detail .r23-scroll{flex:none;height:176px}
+/* الجولة 26 (تصحيح محمد الأخير): فقط الصفوف التي فيها بيانات تظهر بلا أي صفوف فارغة، 6 صفوف ظاهرة كحد أقصى والباقي بتحريك شريط التمرير، ثم المجموع والأزرار أسفل الجدول مباشرة بلا فراغ طويل، في كل الشاشات */
+.r26-compact .r23-main{flex:none}
+.r26-compact .r23-scroll{flex:none;min-height:0;height:auto;max-height:min(380px,44vh)}
+.r26-doc:has(#docBody) .r23-scroll{max-height:min(470px,52vh)}
+.r26-doc:has(#dfBody) .r23-scroll{max-height:min(410px,46vh)}
+.r26-compact .r25-inq-scroll{max-height:min(320px,36vh)}
+.r26-compact .r25-detail .r23-scroll{max-height:min(168px,22vh)}
+.r26-storage .r23-main>.r23-scroll{max-height:min(280px,31vh)}
+.r26-storage #stDetail .r23-scroll{max-height:min(180px,20vh)}
+.r26-storage:not(:has(#stDetail .r23-scroll)) .r23-main>.r23-scroll{max-height:min(440px,44vh)}
+.r26-rep .r23-scroll{max-height:min(340px,40vh)}
+.r26-pay .r23-scroll{max-height:min(470px,52vh)}
+.r23-popbox .r23-scroll{max-height:min(320px,50vh)}
+.table-container{max-height:min(340px,42vh);overflow-y:auto}
+.table-container thead th{position:sticky;top:0;z-index:2}
+.table-container table.r26-sup-main{table-layout:fixed}
+#saleScreen .table-container{max-height:min(300px,34vh)}
+#saleScreen table.sale-table{table-layout:fixed}
+#saleQty{max-width:160px}
+#saleBarcode{max-width:340px}
+/* الجولة 26 (إضافة محمد): الخلايا والأعمدة على قدر البيانات في البرنامج كله — رقم المورد ورقم الصنف صغيران بقدر 4 أرقام، اسم الصنف واسم المورد كبيران، وباقي الأعمدة بقدر بياناتها، والنص كامل داخل خليته */
+.r23-table{table-layout:fixed}
+.r23-tot table{table-layout:fixed}
+#dfSupNo,#payFormSupNo,#repSupNo{width:96px}
+#payFormSupName,#repSupName{width:500px}#edName{width:540px}
+#payFormAmount{width:170px}
+.r23-bar input[readonly]{width:156px}
+#edMargin{width:110px}
+.r26-sup-main{table-layout:fixed}
+@media (max-width:0px){.r23-table{font-size:.92rem}.r23-btn,.r23-side button{padding:10px 13px}}
+/* الجولة 28 (طلب محمد): التراجع عن إرجاع ألوان التطبيق القديمة للجداول — الألوان كما كانت في الجولة 26، وتُضبط من شاشة الضبط. يبقى فقط أحمر «ملغي» كما طلبه. */
+tr.doc-cancelled td{background:rgba(220,38,38,.14)!important;color:#991b1b!important}
+.doc-status{font-weight:900;text-align:center;white-space:nowrap}
+.doc-status.is-active{color:#15803d}
+.doc-status.is-cancelled{color:#dc2626!important;font-size:16px}
+.cancelled-badge{display:inline-block;background:#fff;color:#dc2626;font-weight:900;border:2px solid #dc2626;border-radius:6px;padding:0 8px;margin-inline-start:6px;font-size:16px;line-height:1.4;vertical-align:middle}
+.r23-searchrow td{text-align:center}
+/* سند دفع المستحق — خلايا عرض منفصلة بألوان الجولة 26، على قدر بياناتها */
+.r27-pay-totals{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:stretch;vertical-align:middle}
+.r27-pay-cell{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:128px;padding:6px 16px;border-radius:11px;border:2px solid #94a3b8;color:#0f172a;text-align:center}
+.r27-pay-due{background:rgba(148,163,184,.15);color:var(--text-main,#0f172a)}
+.r27-pay-paid{background:#dcfce7}
+.r27-pay-rem{background:#fef9c3}
+.r27-pay-label{font-size:.85rem;font-weight:800;opacity:.92;line-height:1.3}
+.r27-pay-value{font-size:1.2rem;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}
+/* الجولة 27 (طلب محمد): سهم صغير في الجانب الأيمن لخلية رقم/اسم المورد في كل البرنامج */
+.r27-sup-wrap{position:relative;display:block;width:100%}
+.r27-sup-arrow{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:3;background:none;border:none;color:#475569;font-size:15px;font-weight:900;cursor:pointer;padding:2px 4px;line-height:1}
+.r27-sup-arrow:hover{color:#0f766e}
+input.r27-sup-input{padding-right:26px !important}
+.r27-sup-pop-search{width:100%;box-sizing:border-box;padding:9px;border:2px solid #94a3b8;border-radius:9px;background:#fef9c3;color:#0f172a;font-size:1rem;font-family:inherit;margin-bottom:8px}
+.r27-sup-pop-table{width:100%;border-collapse:collapse}
+.r27-sup-pop-table th{background:#bbf7d0;color:#0f172a;padding:7px;border:1px solid #94a3b8}
+.r27-sup-pop-table td{background:#fff;color:#0f172a;padding:7px;border:1px solid #cbd5e1;text-align:center;font-weight:700}
+.r27-sup-pop-table tbody tr{cursor:pointer}
+.r27-sup-pop-table tbody tr:hover td{background:#e0f2fe}
+/* الجولة 27 (طلب محمد): صفوف جدول شاشة التخزين على حجم البيانات التي فيها، لا أكبر ولا أصغر، والنص كامل يلتف داخل خليته */
+.r26-storage .r23-table tbody td{padding:3px 8px;line-height:1.3;height:auto}
+.r26-storage .r23-table thead th{padding:5px 8px;line-height:1.3}
+/* الجولة 28 (طلب محمد): تصغير كل شيء ليتوافق على الشاشات الصغيرة، وعلى الكبيرة يبقى كبيراً كما هو */
+.r23-table input[type=checkbox]{width:18px;height:18px;min-height:0;cursor:pointer;vertical-align:middle}
+@media (max-width:0px){
+ html{font-size:14px}
+ .r23-title{font-size:1.1rem;padding:7px}
+ .r23-table th,.r23-table td{padding:5px 5px}
+ .r23-table input,.r23-table select,.r23-table textarea{min-height:32px;padding:5px 6px}
+ .r23-btn,.r23-side button{padding:8px 12px}
+ .r23-bar input,.r23-bar select{min-height:32px;padding:6px}
+ .r27-pay-cell{min-width:104px;padding:5px 10px}
+}
+@media (max-width:0px){
+ html{font-size:12.5px}
+ body{margin:0}
+ .r23-wrap{gap:5px}
+ .r23-title{font-size:1rem;padding:6px;margin-bottom:5px}
+ .r23-table{font-size:.92rem}
+ .r23-table th,.r23-table td{padding:4px 3px;line-height:1.3}
+ .r23-table input,.r23-table select,.r23-table textarea{min-height:28px;padding:4px 5px;font-size:.95rem}
+ .r23-btn,.r23-side button{padding:7px 10px;font-size:.95rem}
+ .r23-bar{gap:5px;margin:5px 0}
+ .r23-bar input,.r23-bar select{min-height:28px;padding:5px}
+ .r23-bar .r23-xwrap input{width:130px}
+ #dfSupNo,#payFormSupNo,#repSupNo{width:72px}
+ #payFormSupName,#repSupName,#edName{width:min(220px,55vw)}
+ #payFormAmount{width:120px}
+ .r27-pay-cell{min-width:88px;padding:4px 8px}
+ .r27-pay-value{font-size:1.05rem}
+ .r23-popbox{padding:9px;width:96vw}
+ .r25-doc-table{min-width:min(760px,100%)}
+ .r25-list-table{min-width:600px}
+}
+@media (max-width:0px){
+ html{font-size:11.5px}
+ .r23-btn,.r23-side button{padding:6px 8px}
+ .r23-bar .r23-xwrap input{width:105px}
+}
+@media (max-width:0px){header.top-brand-bar{transform-origin:top center}header.top-brand-bar button,header.top-brand-bar .top-item{font-size:.82em !important;padding:4px 7px !important}}
+/* الجولة 28: ألوان شاشة التقارير افتراضياً مثل حركة الأصناف، وكل الجداول والتطبيق تُغيّر ألوانه من الضبط (متغيرات الثيم) */
+.r26-rep .r23-tot{background:var(--table-header-bg,#d9f99d);color:var(--table-header-font,#0f172a)}
+/* شاشة تسجيل الدخول بنفس ألوان شاشة الاستعلام فقط: خلايا بحث صفراء فاتحة ونص داكن وعناوين فاتحة */
+#loginScreen .field-label{color:#f8fafc}
+#loginScreen input.input-green{background:#fef9c3;color:#0f172a;border:1px solid #94a3b8}
+#loginScreen input.input-green::placeholder{color:#64748b}
+#loginScreen input.input-green:focus{border-color:#94a3b8;box-shadow:0 0 0 3px rgba(103,232,249,.55)}
+/* طلب محمد: حدود خلايا جميع جداول التطبيق من الداخل بلون مختلف واضح، دون تغيير أي لون آخر (جداول الطباعة كما هي) */
+table.purple-table th,table.purple-table td,
+table.r23-table th,table.r23-table td,
+table.sale-stock-table th,table.sale-stock-table td,
+table.r27-sup-pop-table th,table.r27-sup-pop-table td,
+.r23-tot table td{border:1px solid #475569 !important}
+table.purple-table thead th{border-bottom:2px solid #475569 !important}
+table.purple-table tfoot td{border-top:2px solid #475569 !important}
+.barcode-stack-line + .barcode-stack-line{border-top:1px solid #475569}
+/* طلب محمد: لون الجداول من الداخل أبيض والخط أسود، ويُغيّران من شاشة الضبط. العناوين والمجموع والبحث والمحدد والملغي كما هي */
+table.purple-table tbody td,
+table.r23-table tbody td,
+table.sale-stock-table tbody td,
+table.r27-sup-pop-table tbody td{background:var(--table-body-bg,#ffffff) !important;color:var(--table-body-font,#000000) !important}
+table.purple-table tbody tr.doc-cancelled td,
+table.r23-table tbody tr.doc-cancelled td{background:rgba(220,38,38,.14) !important;color:#991b1b !important}
+/* طلب محمد: خلية بحث/فلترة فوق عنوان كل عمود، وسهم الحالة فعال/ملغي */
+tr.ml-filter-row td{background:#fef9c3;padding:4px 6px;position:sticky;top:0;z-index:4}
+tr.ml-filter-row + tr th{top:52px}
+tr.ml-filter-row input,tr.ml-filter-row select{width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid #94a3b8;border-radius:5px;background:#fef9c3;color:#0f172a;text-align:center;font-size:.95rem;min-height:34px;font-family:inherit}
+.r23-searchrow select{width:100%;box-sizing:border-box;padding:6px;border:1px solid #94a3b8;border-radius:5px;background:#fef9c3;color:#0f172a;text-align:center;font-size:.95rem;min-height:34px;font-family:inherit}
+.df-margin-wrap{display:flex;align-items:center;gap:4px}
+.df-margin-wrap .r23-xwrap{flex:1;min-width:0}
+.df-margin-chk{width:20px !important;height:20px;flex:none;cursor:pointer;accent-color:#facc15}
+@media print{html{zoom:1 !important}}
+/* qa38: الشاشات القديمة المكررة لا تُفتح أبداً — كل الطرق تذهب للجديدة */
+#mainScreen,#saleScreen,#returnsScreen,#storageScreen,#reportsScreen,#exchangeScreen{display:none !important}
+/* qa38: القائمة الجانبية فوق الشاشات، لكن تحت أي نافذة منبثقة مفتوحة */
+body:has(.modal-backdrop.open) #fixedSidebar,body:has(.r23-pop.open) #fixedSidebar{z-index:400 !important}
+/* qa38: صف ملغي مقروء على أي خلفية، وعنوان تحديد لا ينكسر */
+tr.doc-cancelled td{background:#fee2e2 !important;color:#991b1b !important}
+.r25-doc-table thead th:last-child{white-space:nowrap;overflow-wrap:normal}
+/* qa55 (طلب محمد 15:18): جدول الموردين المرتبطين بالصنف في البيع والإتلاف
+   فقط، صغير على قدر بياناته، وكلما زاد الموردون زاد للجانب أعمدةً لا للأسفل:
+   صفان ثابتا الارتفاع دائماً فلا يطول رأسياً ولا يدفع ما تحته أكثر، وبلا
+   صنف/موردين لا يأخذ أي مساحة. النص كامل على سطر واحد بحشوة واضحة حوله،
+   وإن ضاق العرض صغُر خط الجدول وحده بنفس التناسق حتى يدخل بلا تمرير أفقي */
+table.r23-table.ml-linked-sups{width:auto !important;max-width:100%;height:81px;table-layout:auto !important;display:inline-table;vertical-align:middle}
+table.r23-table.ml-linked-sups th,table.r23-table.ml-linked-sups td{padding:.3em .55em;line-height:1.3;white-space:nowrap;overflow-wrap:normal;box-sizing:border-box}
+table.r23-table.ml-linked-sups tr.ml-linked-code th,table.r23-table.ml-linked-sups tr.ml-linked-code td{height:32px}
+table.r23-table.ml-linked-sups tr.ml-linked-name th,table.r23-table.ml-linked-sups tr.ml-linked-name td{height:49px}
+table.r23-table.ml-linked-sups th{background:var(--table-header-bg,#d9f99d);color:var(--table-header-font,#0f172a);font-weight:900}
+table.r23-table.ml-linked-sups th.ml-linked-title{white-space:normal;overflow-wrap:anywhere;width:84px;min-width:84px;color:#b91c1c;background:var(--table-header-bg,#d9f99d);font-size:13px}
+table.r23-table.ml-linked-sups.ml-linked-fit{width:100% !important;table-layout:fixed !important}
+table.r23-table.ml-linked-sups.ml-linked-fit td,table.r23-table.ml-linked-sups.ml-linked-fit th{white-space:normal;overflow-wrap:anywhere}
+table.r23-table.ml-linked-sups col.ml-col-title{width:84px}
+table.r23-table.ml-linked-sups col.ml-col-label{width:88px}
+table[data-tbl^="docForm_"] .r23-xwrap.has-arrow input{padding-right:20px !important;padding-left:18px !important}
+table[data-tbl^="docForm_"] .r23-xwrap.has-arrow textarea{padding-right:20px !important;padding-left:18px !important}
+table[data-tbl^="docForm_"] .r23-x,table[data-tbl^="docForm_"] .r23-arrow{font-size:14px;padding:0 2px}
+table[data-tbl^="docForm_"] textarea{max-height:none}
+/* qa55: لا شريط تمرير يمين/يسار في أي شاشة أو حاوية جدول */
+html,body{overflow-x:hidden !important}
+.r23-scroll{overflow-x:hidden !important}
+.table-container{overflow-x:hidden !important}
+.r25-list-table{min-width:min(760px,100%) !important}
+/* qa53: أرقام نموذج الإتلاف كاملة بلا قص خلف × (حشوة أضيق حول الرقم) */
+table[data-tbl="docForm_disposal"] td input[data-field="cost"],
+table[data-tbl="docForm_disposal"] td input[data-field="sell"]{padding-left:20px !important;padding-right:3px !important;font-variant-numeric:tabular-nums}
+
+/* خلايا العرض الصغيرة: الشد والرصيد */
+table[data-tbl^="docForm_"] input.r33-mini{width:100%;text-align:center;background:#f1f5f9;color:#0f172a;font-weight:800;padding:4px 2px !important}
+table[data-tbl^="docForm_"] input.r33-bad{border:2px solid #dc2626 !important;background:#fee2e2 !important}
+.r33-breakdown{font-size:.72em;font-weight:700;color:#475569;white-space:normal}
+/* رأس الجدول ذو صف البحث يلتصق ككتلة واحدة: كان يغطي أعلى أزرار أول صف */
+thead:has(> tr.ml-filter-row){position:sticky;top:0;z-index:5}
+thead:has(> tr.ml-filter-row) th, thead tr.ml-filter-row td, tr.ml-filter-row + tr th{position:static !important;top:auto !important}
+/* خلية التاريخ: نص + زر تقويم */
+.ml-date{position:relative;display:inline-flex;align-items:center;gap:2px;min-width:150px;max-width:100%;vertical-align:middle}
+.ml-date>.ml-date-text,.ml-date>input:not(.ml-date-native){flex:1;min-width:0;width:100%}
+.ml-date>.r23-xwrap{flex:1;min-width:0}.ml-date>.r23-xwrap>input{width:100%;min-width:0}
+input.ml-date-native{position:absolute !important;bottom:0;inset-inline-end:0;width:1px !important;height:1px !important;min-width:0 !important;opacity:0;pointer-events:none;padding:0 !important;border:0 !important}
+button.ml-cal{flex:none;cursor:pointer;border:1px solid #94a3b8;border-radius:6px;background:#fef9c3;padding:3px 5px;font-size:15px;line-height:1}
+input.ml-date-bad{border-color:#dc2626 !important;background:#fee2e2 !important}
+td .ml-date{min-width:0;width:100%}
+/* رقم السند فوق جدول الأصناف */
+.r33-docno{justify-content:center}
+.r33-docno input{max-width:190px;text-align:center;font-weight:900}
+/* جدول الموردين المرتبطين على يسار جدول الأصناف */
+.r33-split{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.r33-split>.r33-col{flex:1;min-width:0;display:flex;flex-direction:column}
+.r33-side{flex:0 0 clamp(160px,15%,240px);min-width:0}
+table.r23-table.r33-sups{width:100%;table-layout:fixed}
+table.r23-table.r33-sups th{background:var(--table-header-bg,#d9f99d);color:var(--table-header-font,#0f172a);font-weight:900}
+table.r23-table.r33-sups td,table.r23-table.r33-sups th{padding:5px 4px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+table.r23-table.r33-sups col:first-child{width:36%}
+@media (max-width:700px){.r33-split{flex-direction:column;align-items:stretch}.r33-side{flex:none}}
+/* هوامش خلايا جداول السندات أضيق حتى تظهر الأرقام الكبيرة كاملة */
+#r23Screen #dfBody input,#r23Screen #dfBody .r23-xwrap input{padding-left:20px !important;padding-right:2px !important}
+#r23Screen #dfBody input[readonly],#r23Screen #dfBody input.r33-mini{padding-left:2px !important}
+#r23Screen #dfBody td{padding-left:3px;padding-right:3px}
+/* رأس الجدول وصف البحث يثبتان كتلة واحدة: لا إزاحة ثابتة تغطي أول سطر */
+thead:has(> tr.r23-searchrow){position:sticky;top:0;z-index:5}
+.r23-table thead:has(> tr.r23-searchrow) tr>th,.r23-table thead:has(> tr.r23-searchrow) tr>td,.r23-table thead tr.r23-searchrow + tr th{position:static;top:auto}
+.r23-searchrow .ml-date{min-width:0;width:100%;gap:1px}
+.r23-searchrow .ml-date input{padding-right:2px !important;font-size:13px !important}
+.r23-searchrow button.ml-cal{padding:2px;font-size:13px}

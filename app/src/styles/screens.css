@@ -1,0 +1,189 @@
+/* إضافات الشاشات والوحدات والرئيسية — منقول حرفياً من index.html الأصلي (أسطر 864-1034) بترتيب الشلال نفسه */
+    /* ===== إضافات: الوحدات المرنة / المرتجعات / التصدير ===== */
+    .modal-backdrop.modal-top { z-index: 560; }
+    .modal-backdrop.modal-top2 { z-index: 620; }
+    .unit-pick-input { cursor: pointer; text-align: center; font-weight: 700; }
+    .unit-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 50vh; overflow-y: auto; padding: 4px; }
+    .unit-pick-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; }
+    .unit-pick-btn small { font-size: 0.68rem; opacity: 0.75; font-weight: 500; }
+    .unit-pick-btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+    .unit-picker-empty { grid-column: 1 / -1; text-align: center; padding: 18px; opacity: 0.8; }
+    .sup-chooser-list { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; }
+    .sup-choose-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: right; padding: 10px 14px; }
+    .sup-choose-btn small { font-weight: 500; opacity: 0.85; }
+    .sup-choose-btn-inline { margin-inline-start: 10px; padding: 5px 12px; font-size: 0.8rem; }
+    .q-units-box { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .q-unit-row { display: grid; grid-template-columns: 1.6fr 1.2fr 0.7fr 1fr 1fr; gap: 6px; }
+    .q-units-box { font-size: calc(1rem * var(--us-query, .75)); }
+    .q-cell { background: var(--display-bg, rgba(124, 58, 237, 0.25)); border: 1.5px solid var(--border-color); border-radius: 9px; padding: .45em .4em; text-align: center; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .q-head .q-cell { background: transparent; border-color: transparent; font-size: 0.8rem; opacity: 0.85; }
+    .q-found { outline: 2px solid #facc15; }
+    .q-cell.derived { font-style: italic; opacity: 0.9; }
+    .q-empty { padding: 10px; text-align: center; opacity: 0.8; }
+    .q-units-box.dense-1 .q-cell { padding: .3em .25em; font-size: .92em; }
+    .q-units-box.dense-2 .q-cell { padding: .25em .2em; font-size: .84em; }
+    .q-units-box.dense-3 .q-cell { padding: .2em .15em; font-size: .76em; border-radius: 6px; }
+    .q-units-box.dense-2, .q-units-box.dense-3 { gap: 3px; }
+    .ret-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .ret-detail-grid .display-purple { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; }
+    .purple-table tr.ret-sel td { outline: 2px solid #facc15; outline-offset: -2px; }
+    .top-io-group { display: inline-flex; align-items: center; gap: 8px; }
+    .top-io-btn { background: var(--color-yellow); color: var(--btn-font-color, #0f172a); border: 2px solid rgba(255,255,255,0.35); padding: 7px 14px; border-radius: 999px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .export-dd { position: relative; }
+    .export-menu { display: none; position: absolute; top: calc(100% + 6px); right: 0; min-width: 140px; background: var(--card-bg, #1e293b); border: 2px solid var(--color-blue); border-radius: 12px; padding: 6px; z-index: 700; flex-direction: column; gap: 4px; }
+    .export-menu.open { display: flex; }
+    .export-menu button { background: var(--color-yellow); color: var(--btn-font-color, #0f172a); border: none; border-radius: 8px; padding: 8px 12px; font-weight: 800; cursor: pointer; font-family: inherit; text-align: right; }
+    .storage-table td .stack { display: flex; flex-direction: column; gap: 3px; }
+    .derived-price { font-style: italic; opacity: 0.85; }
+    @media print {
+      html.print-multi, html.print-multi body { max-height: none !important; overflow: visible !important; height: auto !important; }
+      html.print-multi #printInvoiceArea, html.print-multi #printInvoiceArea > * { break-inside: auto !important; page-break-inside: auto !important; }
+      html.print-multi #printInvoiceArea .inv-page-break { break-after: page !important; page-break-after: always !important; height: 0; margin: 0; padding: 0; }
+      html.print-multi #printInvoiceArea thead { display: table-header-group; }
+      html.print-multi #printInvoiceArea tr { break-inside: avoid; page-break-inside: avoid; }
+      html.print-multi #printInvoiceArea .inv-watermark-wrap { overflow: visible !important; }
+      html.print-multi #printInvoiceArea .inv-doc { break-inside: avoid !important; page-break-inside: avoid !important; }
+      html.print-multi #printInvoiceArea .inv-doc.inv-doc-large { break-inside: auto !important; page-break-inside: auto !important; }
+      html.print-multi #printInvoiceArea .inv-doc-sep { border-top: 2px dashed #000; margin: 4mm 0; height: 0; }
+    }
+
+    /* ===== حجم خلايا الوحدات (قابل للضبط لكل شاشة) ===== */
+    :root { --us-entry: .75; --us-edit: .75; --us-query: .75; --us-storage: .75; --us-returns: .75; --us-bulk: .75;
+      --us-login: .75; --us-settings: .75; --us-supply: .75; --us-sale: .75; --us-supRet: .75;
+      --us-suppliers: .75; --us-payments: .75; --us-reports: .75; --us-exchange: .75; --us-movements: .75; --us-home: .75; --us-disposal: .75; --us-inventory: .75; }
+    /* مرحلة 2: حجم خلايا الوحدات لكل شاشات البرنامج. القاعدة تعمل فقط عند تغيير
+       الحجم عن الافتراضي 75% (صنف us-on-*) فلا يتغير الشكل الافتراضي أبداً،
+       والنسبة --usf-* = الحجم/75 فيكون الافتراضي = 1 تماماً. */
+    .entry-unit-row.entry-row-hidden { display: none !important; }
+    .entry-unit-row.no-unit .field-group:not(.unit-field) { display: none; }
+    #entryScreen .entry-unit-row { --us: var(--us-entry); }
+    #editModal .entry-unit-row { --us: var(--us-edit); }
+    .entry-unit-row { grid-template-columns: 26px repeat(auto-fit, minmax(calc(110px * var(--us, .75)), 1fr)); gap: calc(14px * var(--us, .75)); padding-bottom: calc(10px * var(--us, .75)); border-bottom: 1px dashed var(--border-color); }
+    .entry-unit-row.no-unit { grid-template-columns: 26px minmax(calc(180px * var(--us, .75)), calc(320px * var(--us, .75))); }
+    .unit-sel-col { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px; }
+    .sup-list-row { cursor: pointer; }
+    .sup-list-row:hover td { background: rgba(250, 204, 21, 0.25); }
+    .entry-unit-row .field-label { font-size: calc(.9rem * var(--us, .75)); margin-bottom: calc(4px * var(--us, .75)); }
+    .entry-unit-row input { font-size: calc(1rem * var(--us, .75)); padding: calc(10px * var(--us, .75)) calc(12px * var(--us, .75)); border-radius: calc(12px * var(--us, .75)); min-height: 0; }
+    .storage-table .barcode-stack-line, #storageTableBody .barcode-stack-line, #lowStockTableBody .barcode-stack-line { font-size: calc(0.7rem * var(--us-storage, .75) * 1.333); padding-block: calc(3px * var(--us-storage, .75) * 1.333); }
+    #returnDetails .purple-table td, #returnDetails .purple-table th { font-size: calc(1rem * var(--us-returns, .75)); padding: calc(8px * var(--us-returns, .75)); }
+    .unit-scale-box { display: flex; flex-direction: column; gap: 8px; }
+    .unit-scale-row { display: grid; grid-template-columns: minmax(130px, 1fr) 3fr 90px 20px; gap: 10px; align-items: center; }
+    .unit-scale-row input[type=range] { width: 100%; }
+    .unit-sel-wrap-unused { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: calc(.85rem * var(--us, .75)); cursor: pointer; }
+    .unit-sel, .bulk-chk, .bulk-all { width: 18px; height: 18px; cursor: pointer; accent-color: #facc15; }
+    .bulk-th, .bulk-td { width: 34px; padding: 4px !important; text-align: center; }
+    .bulk-bar { display: flex; justify-content: flex-start; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+    html.us-on-login #loginScreen table td, html.us-on-login #loginScreen table th { font-size: calc(1rem * var(--usf-login, 1)); padding: calc(8px * var(--usf-login, 1)) calc(10px * var(--usf-login, 1)); }
+    html.us-on-login #loginScreen table td input, html.us-on-login #loginScreen table td select, html.us-on-login #loginScreen table td button { font-size: inherit; }
+    html.us-on-settings #settingsScreen table td, html.us-on-settings #settingsScreen table th { font-size: calc(1rem * var(--usf-settings, 1)); padding: calc(8px * var(--usf-settings, 1)) calc(10px * var(--usf-settings, 1)); }
+    html.us-on-settings #settingsScreen table td input, html.us-on-settings #settingsScreen table td select, html.us-on-settings #settingsScreen table td button { font-size: inherit; }
+    html.us-on-query #r23Screen[data-us-screen="query"] table td, html.us-on-query #r23Screen[data-us-screen="query"] table th, html.us-on-query #mainScreen table td, html.us-on-query #mainScreen table th { font-size: calc(1rem * var(--usf-query, 1)); padding: calc(8px * var(--usf-query, 1)) calc(10px * var(--usf-query, 1)); }
+    html.us-on-query #r23Screen[data-us-screen="query"] table td input, html.us-on-query #r23Screen[data-us-screen="query"] table td select, html.us-on-query #r23Screen[data-us-screen="query"] table td button, html.us-on-query #mainScreen table td input, html.us-on-query #mainScreen table td select, html.us-on-query #mainScreen table td button { font-size: inherit; }
+    html.us-on-entry #entryScreen table td, html.us-on-entry #entryScreen table th { font-size: calc(1rem * var(--usf-entry, 1)); padding: calc(8px * var(--usf-entry, 1)) calc(10px * var(--usf-entry, 1)); }
+    html.us-on-entry #entryScreen table td input, html.us-on-entry #entryScreen table td select, html.us-on-entry #entryScreen table td button { font-size: inherit; }
+    html.us-on-supply #r23Screen[data-us-screen="supply"] table td, html.us-on-supply #r23Screen[data-us-screen="supply"] table th { font-size: calc(1rem * var(--usf-supply, 1)); padding: calc(8px * var(--usf-supply, 1)) calc(10px * var(--usf-supply, 1)); }
+    html.us-on-supply #r23Screen[data-us-screen="supply"] table td input, html.us-on-supply #r23Screen[data-us-screen="supply"] table td select, html.us-on-supply #r23Screen[data-us-screen="supply"] table td button { font-size: inherit; }
+    html.us-on-sale #r23Screen[data-us-screen="sale"] table td, html.us-on-sale #r23Screen[data-us-screen="sale"] table th, html.us-on-sale #saleScreen table td, html.us-on-sale #saleScreen table th { font-size: calc(1rem * var(--usf-sale, 1)); padding: calc(8px * var(--usf-sale, 1)) calc(10px * var(--usf-sale, 1)); }
+    html.us-on-sale #r23Screen[data-us-screen="sale"] table td input, html.us-on-sale #r23Screen[data-us-screen="sale"] table td select, html.us-on-sale #r23Screen[data-us-screen="sale"] table td button, html.us-on-sale #saleScreen table td input, html.us-on-sale #saleScreen table td select, html.us-on-sale #saleScreen table td button { font-size: inherit; }
+    html.us-on-disposal #r23Screen[data-us-screen="disposal"] table td, html.us-on-disposal #r23Screen[data-us-screen="disposal"] table th { font-size: calc(1rem * var(--usf-disposal, 1)); padding: calc(8px * var(--usf-disposal, 1)) calc(10px * var(--usf-disposal, 1)); }
+    html.us-on-disposal #r23Screen[data-us-screen="disposal"] table td input, html.us-on-disposal #r23Screen[data-us-screen="disposal"] table td select, html.us-on-disposal #r23Screen[data-us-screen="disposal"] table td button { font-size: inherit; }
+    html.us-on-inventory #r23Screen[data-us-screen="inventory"] table td, html.us-on-inventory #r23Screen[data-us-screen="inventory"] table th { font-size: calc(1rem * var(--usf-inventory, 1)); padding: calc(8px * var(--usf-inventory, 1)) calc(10px * var(--usf-inventory, 1)); }
+    html.us-on-inventory #r23Screen[data-us-screen="inventory"] table td input, html.us-on-inventory #r23Screen[data-us-screen="inventory"] table td select, html.us-on-inventory #r23Screen[data-us-screen="inventory"] table td button { font-size: inherit; }
+    html.us-on-undel #r23Screen[data-us-screen="undel"] table td, html.us-on-undel #r23Screen[data-us-screen="undel"] table th { font-size: calc(1rem * var(--usf-undel, 1)); padding: calc(8px * var(--usf-undel, 1)) calc(10px * var(--usf-undel, 1)); }
+    html.us-on-undel #r23Screen[data-us-screen="undel"] table td input, html.us-on-undel #r23Screen[data-us-screen="undel"] table td select, html.us-on-undel #r23Screen[data-us-screen="undel"] table td button { font-size: inherit; }
+    html.us-on-returns #r23Screen[data-us-screen="returns"] table td, html.us-on-returns #r23Screen[data-us-screen="returns"] table th, html.us-on-returns #returnsScreen table td, html.us-on-returns #returnsScreen table th { font-size: calc(1rem * var(--usf-returns, 1)); padding: calc(8px * var(--usf-returns, 1)) calc(10px * var(--usf-returns, 1)); }
+    html.us-on-returns #r23Screen[data-us-screen="returns"] table td input, html.us-on-returns #r23Screen[data-us-screen="returns"] table td select, html.us-on-returns #r23Screen[data-us-screen="returns"] table td button, html.us-on-returns #returnsScreen table td input, html.us-on-returns #returnsScreen table td select, html.us-on-returns #returnsScreen table td button { font-size: inherit; }
+    html.us-on-supRet #r23Screen[data-us-screen="supRet"] table td, html.us-on-supRet #r23Screen[data-us-screen="supRet"] table th { font-size: calc(1rem * var(--usf-supRet, 1)); padding: calc(8px * var(--usf-supRet, 1)) calc(10px * var(--usf-supRet, 1)); }
+    html.us-on-supRet #r23Screen[data-us-screen="supRet"] table td input, html.us-on-supRet #r23Screen[data-us-screen="supRet"] table td select, html.us-on-supRet #r23Screen[data-us-screen="supRet"] table td button { font-size: inherit; }
+    html.us-on-storage #r23Screen[data-us-screen="storage"] table td, html.us-on-storage #r23Screen[data-us-screen="storage"] table th, html.us-on-storage #storageScreen table td, html.us-on-storage #storageScreen table th { font-size: calc(1rem * var(--usf-storage, 1)); padding: calc(8px * var(--usf-storage, 1)) calc(10px * var(--usf-storage, 1)); }
+    html.us-on-storage #r23Screen[data-us-screen="storage"] table td input, html.us-on-storage #r23Screen[data-us-screen="storage"] table td select, html.us-on-storage #r23Screen[data-us-screen="storage"] table td button, html.us-on-storage #storageScreen table td input, html.us-on-storage #storageScreen table td select, html.us-on-storage #storageScreen table td button { font-size: inherit; }
+    html.us-on-suppliers #suppliersScreen table td, html.us-on-suppliers #suppliersScreen table th { font-size: calc(1rem * var(--usf-suppliers, 1)); padding: calc(8px * var(--usf-suppliers, 1)) calc(10px * var(--usf-suppliers, 1)); }
+    html.us-on-suppliers #suppliersScreen table td input, html.us-on-suppliers #suppliersScreen table td select, html.us-on-suppliers #suppliersScreen table td button { font-size: inherit; }
+    html.us-on-payments #r23Screen[data-us-screen="payments"] table td, html.us-on-payments #r23Screen[data-us-screen="payments"] table th { font-size: calc(1rem * var(--usf-payments, 1)); padding: calc(8px * var(--usf-payments, 1)) calc(10px * var(--usf-payments, 1)); }
+    html.us-on-payments #r23Screen[data-us-screen="payments"] table td input, html.us-on-payments #r23Screen[data-us-screen="payments"] table td select, html.us-on-payments #r23Screen[data-us-screen="payments"] table td button { font-size: inherit; }
+    html.us-on-reports #r23Screen[data-us-screen="reports"] table td, html.us-on-reports #r23Screen[data-us-screen="reports"] table th, html.us-on-reports #reportsScreen table td, html.us-on-reports #reportsScreen table th { font-size: calc(1rem * var(--usf-reports, 1)); padding: calc(8px * var(--usf-reports, 1)) calc(10px * var(--usf-reports, 1)); }
+    html.us-on-reports #r23Screen[data-us-screen="reports"] table td input, html.us-on-reports #r23Screen[data-us-screen="reports"] table td select, html.us-on-reports #r23Screen[data-us-screen="reports"] table td button, html.us-on-reports #reportsScreen table td input, html.us-on-reports #reportsScreen table td select, html.us-on-reports #reportsScreen table td button { font-size: inherit; }
+    html.us-on-exchange #r23Screen[data-us-screen="exchange"] table td, html.us-on-exchange #r23Screen[data-us-screen="exchange"] table th, html.us-on-exchange #exchangeScreen table td, html.us-on-exchange #exchangeScreen table th { font-size: calc(1rem * var(--usf-exchange, 1)); padding: calc(8px * var(--usf-exchange, 1)) calc(10px * var(--usf-exchange, 1)); }
+    html.us-on-exchange #r23Screen[data-us-screen="exchange"] table td input, html.us-on-exchange #r23Screen[data-us-screen="exchange"] table td select, html.us-on-exchange #r23Screen[data-us-screen="exchange"] table td button, html.us-on-exchange #exchangeScreen table td input, html.us-on-exchange #exchangeScreen table td select, html.us-on-exchange #exchangeScreen table td button { font-size: inherit; }
+    html.us-on-movements #movementsScreen table td, html.us-on-movements #movementsScreen table th { font-size: calc(1rem * var(--usf-movements, 1)); padding: calc(8px * var(--usf-movements, 1)) calc(10px * var(--usf-movements, 1)); }
+    html.us-on-movements #movementsScreen table td input, html.us-on-movements #movementsScreen table td select, html.us-on-movements #movementsScreen table td button { font-size: inherit; }
+    html.us-on-edit #editModal table td, html.us-on-edit #editModal table th, html.us-on-edit #r23Screen[data-us-screen="edit"] table td, html.us-on-edit #r23Screen[data-us-screen="edit"] table th { font-size: calc(1rem * var(--usf-edit, 1)); padding: calc(8px * var(--usf-edit, 1)) calc(10px * var(--usf-edit, 1)); }
+    html.us-on-edit #editModal table td input, html.us-on-edit #editModal table td select, html.us-on-edit #editModal table td button, html.us-on-edit #r23Screen[data-us-screen="edit"] table td input, html.us-on-edit #r23Screen[data-us-screen="edit"] table td select, html.us-on-edit #r23Screen[data-us-screen="edit"] table td button { font-size: inherit; }
+    html.us-on-login #loginScreen input, html.us-on-login #loginScreen select, html.us-on-login #loginScreen button, html.us-on-login #loginScreen label { font-size: calc(1rem * var(--usf-login, 1)) !important; }
+    html.us-on-settings #settingsScreen input, html.us-on-settings #settingsScreen select, html.us-on-settings #settingsScreen button, html.us-on-settings #settingsScreen label { font-size: calc(1rem * var(--usf-settings, 1)) !important; }
+    html.us-on-movements #movementsScreen input, html.us-on-movements #movementsScreen select, html.us-on-movements #movementsScreen button, html.us-on-movements #movementsScreen label { font-size: calc(1rem * var(--usf-movements, 1)) !important; }
+    html.us-on-movements #movementsResultModal table td, html.us-on-movements #movementsResultModal table th { font-size: calc(1rem * var(--usf-movements, 1)); padding: calc(8px * var(--usf-movements, 1)) calc(10px * var(--usf-movements, 1)); }
+    /* مرحلة 3: الشاشة الرئيسية — شبكة أسماء الشاشات كلها ظاهرة دون تمرير،
+       بألوان أزرار البرنامج نفسها (btn-yellow ومتغيراتها) */
+    #homeScreen { padding: 16px 20px; }
+    .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); gap: 14px; }
+    .home-tile { min-height: calc(128px * var(--home-card-scale, 1)); padding: calc(18px * var(--home-card-scale, 1)) calc(12px * var(--home-card-scale, 1)); font-size: 1.25rem; line-height: 1.35; white-space: normal; width: min(100%, calc(100% * var(--home-card-scale, 1))); justify-self: center; }
+    html.us-on-home #homeScreen .home-tile { font-size: calc(1.25rem * var(--usf-home, 1)) !important;
+      min-height: calc(128px * var(--usf-home, 1) * var(--home-card-scale, 1)); padding: calc(18px * var(--usf-home, 1) * var(--home-card-scale, 1)) calc(12px * var(--usf-home, 1) * var(--home-card-scale, 1)); }
+    #homeScreen .home-tile.home-tile-custom-font { font-size: var(--home-tile-font-size) !important; }
+    @media (max-width:0px) { .home-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .home-tile { min-height: calc(140px * var(--home-card-scale, 1)); font-size: 1.45rem; } }
+    /* نافذة ترتيب وكروت الشاشة الرئيسية (من الضبط) */
+    .home-card-row { display: grid; grid-template-columns: minmax(150px, 190px) minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1.5px solid var(--border-color); }
+    .home-card-preview { background: var(--color-yellow); color: var(--btn-font-color); border-radius: 11px; font-weight: 800; text-align: center; display: flex; align-items: center; justify-content: center; padding: 8px 6px; line-height: 1.35; overflow-wrap: anywhere; margin: 0 auto 8px; }
+    .home-card-controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+    .home-card-controls .hc-field { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+    .home-card-controls .field-label { color: var(--text-main); white-space: nowrap; }
+    .home-card-controls input[type="range"] { width: 110px; }
+    .home-card-controls input[type="number"] { width: 88px; text-align: center; }
+    .home-card-controls select { max-width: 200px; }
+    .home-card-controls input[type="color"] { width: 44px; height: 34px; padding: 2px; cursor: pointer; }
+    /* qa43 طلب محمد: كل كارت زر تبويب في نافذة ترتيب وكروت الرئيسية لحفظ المساحة */
+    .home-card-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .home-card-tab { width: auto !important; flex: 0 0 auto; padding: 8px 12px !important; opacity: .72; }
+    .home-card-tab.active-tab { opacity: 1; outline: 3px solid var(--color-blue, #2563eb); outline-offset: 1px; }
+    @media (max-width:0px) { .home-card-row { grid-template-columns: 1fr; } }
+    /* طلب محمد: أزرار ما تحت الجداول (إضافة/تعديل/حذف وغيرها) ثابتة ظاهرة
+       على الشاشة دائماً مهما كبرت الجداول. الشريط يلتصق بأسفل الشاشة أثناء
+       التمرير ويعود لمكانه الطبيعي تحت الجدول عند نهاية التمرير، فلا يحجب
+       بيانات نهائياً. الخلفية لون البطاقة نفسه بلا أي لون جديد. */
+    html { scroll-padding-bottom: 96px; }
+    .modal-card { scroll-padding-bottom: 96px; }
+    .r25-btnbar, .r23-side,
+    .table-container ~ .actions-row,
+    #entryScreen > .actions-row,
+    .modal-backdrop .actions-row {
+      position: sticky; bottom: 8px; z-index: 60;
+      background: var(--card-bg); backdrop-filter: blur(10px);
+      padding: 8px 4px; border-radius: 12px;
+    }
+    .r23-popbox .r25-btnbar { background: #f8fafc; backdrop-filter: none; position: static; }
+    @media print {
+      .r25-btnbar, .r23-side, .table-container ~ .actions-row,
+      #entryScreen > .actions-row, .modal-backdrop .actions-row { position: static; }
+    }
+    .bulk-del-btn, .bulk-print-btn { font-size: calc(.95rem * var(--us-bulk, .75)) !important; padding: calc(7px * var(--us-bulk, .75)) calc(18px * var(--us-bulk, .75)) !important; border-radius: calc(10px * var(--us-bulk, .75)) !important; min-height: 0 !important; line-height: 1.2; width: auto !important; }
+
+    .purple-table th, .purple-table td { word-break: break-word; }
+    .table-container table { width: 100%; table-layout: auto; }
+
+    .sup-scroll5 { max-height: 252px; overflow-y: auto; }
+    .sup-scroll5 thead th { position: sticky; top: 0; z-index: 2; }
+
+    @media (max-width:0px) {
+      .app-wrapper { flex-direction: column; }
+      .sidebar { width: calc(100% - 28px); }
+    }
+
+
+    /* طلب محمد: سطر الوحدة — الباركود وزره ومربعه بمستوى خلية الوحدة */
+    #entryScreen .entry-unit-row, #entryScreen .entry-unit-row.no-unit { display: flex; flex-wrap: wrap; align-items: flex-start; }
+    #entryScreen .entry-unit-row > .field-group { flex: 1 1 110px; min-width: 0; }
+    #entryScreen .entry-unit-row > .field-group.bc-group { flex: 2.4 1 300px; }
+    #entryScreen .entry-unit-row.no-unit > .field-group.bc-group { display: none; }
+    #entryScreen .entry-unit-row.no-unit > .unit-field { flex: 0 1 320px; }
+    #entryScreen .bc-line { display: flex; align-items: center; gap: 6px; }
+    #entryScreen .bc-line .unit-sel-col { padding: 0; }
+    #entryScreen .bc-line .add-barcode-btn { margin: 0; flex: 0 0 auto; white-space: nowrap; width: auto; }
+    .bc-inwrap { position: relative; display: block; flex: 1 1 auto; min-width: 0; }
+    .bc-inwrap > input:first-child { width: 100%; padding-left: 56px !important; }
+    .r28-gen { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; cursor: pointer; }
+    .r28-gen > span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 800; white-space: nowrap; line-height: 1.1; padding-bottom: 6px; }
+    .r28-gen > input { width: 20px !important; height: 20px; min-height: 0; margin: 0; padding: 0 !important; }
+    [id^="entryExtraBarcodes"] .bc-inwrap { margin-top: 6px; }
