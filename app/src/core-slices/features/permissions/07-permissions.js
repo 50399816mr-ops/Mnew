@@ -581,7 +581,7 @@
       langSelect: 'settings.lang', themeSelect: 'settings.theme', fontSelect: 'settings.font',
       menuHideDurationSelect: 'settings.menuHide', dateFormatSelect: 'settings.dateFormat',
       decimalPlacesSelect: 'settings.decimals', bgSelect: 'settings.background',
-      chooseDeviceBgBtn: 'settings.deviceBg', clearDeviceBgBtn: 'settings.deviceBg',
+      chooseDeviceBgBtn: 'settings.deviceBg', clearDeviceBgBtn: 'settings.deviceBg', openToastSettingsBtn: 'settings.colors',
       newUserRole: 'users.changeRole',
       entryBarcodeSearch: 'entry.search', entryItemNo: 'entry.search', entryMarginLock: 'entry.margin',
       entryMarginPct: 'entry.margin',

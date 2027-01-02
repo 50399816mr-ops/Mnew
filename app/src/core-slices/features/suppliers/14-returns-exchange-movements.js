@@ -1772,7 +1772,7 @@
         cols.push({ key: 'supName', header: 'اسم المورد', get: m => m.supplierName || '—' });
       }
       cols.push({ key: 'date', header: 'تاريخ الحركة', get: m => formatAppDate(m.date) + (m.time ? ' ' + formatTime12h(m.time) : '') });
-      cols.push({ key: 'docNo', header: 'رقم السند', get: m => m.docNo });
+      cols.push({ key: 'docNo', header: 'رقم السند', get: m => String(mlSeq(m.docNo)) });
       cols.push({ key: 'qty', header: 'الكمية', get: m => safeQty(m.qty) });
       cols.push({ key: 'units', header: 'الوحدات', get: m => m.unitsText || getUnitLabel(m.unitType) });
       cols.push({ key: 'cost', header: 'سعر التكلفة', get: m => m.cost === null ? '-' : money2(m.cost) });
@@ -1872,20 +1872,24 @@
       const m2 = meta || currentMovementsMeta || { itemNo: '', name: '', type: 'all', supplier: null, from: '', to: '', count: rows.length };
       const cols = movementColumns(m2);
       const activeRows = rows.filter(m => !m.cancelled);
-      const netQty = activeRows.reduce((a, m) => a + (Number(m.qty) || 0), 0);
-      const costTotal = activeRows.reduce((a, m) => a + (m.cost === null ? 0 : m.cost * Math.abs(m.qty)), 0);
-      const sellTotal = activeRows.reduce((a, m) => a + (m.sell === null ? 0 : m.sell * Math.abs(m.qty)), 0);
-      const summaryRows = [
-        ['عدد الحركات الفعالة', String(activeRows.length) + (rows.length > activeRows.length ? ' (وملغي ' + (rows.length - activeRows.length) + ')' : '')],
-        ['صافي الكميات', safeQty(netQty)],
-        ['إجمالي التكلفة', safeMoney(costTotal)],
-        ['إجمالي البيع', safeMoney(sellTotal)]
-      ];
-      const cellsHtml = (gap, namePad, valPad, nameSize, valSize) => `
-        <div class="multi-summary-cells" style="display:grid; grid-template-columns:repeat(${summaryRows.length}, minmax(0,1fr)); gap:${gap}; direction:rtl; width:100%; box-sizing:border-box; margin-top:10px;">
-          ${summaryRows.map(([label]) => `<div class="multi-summary-name" style="border:1.5px solid #000; border-radius:6px; background:#eee; padding:${namePad}; text-align:center; font-weight:bold; font-size:${nameSize}; line-height:1.25; overflow-wrap:anywhere; box-sizing:border-box;">${escHtml(label)}</div>`).join('')}
-          ${summaryRows.map(([, v]) => `<div class="multi-summary-value" style="border:1.5px solid #000; border-radius:6px; padding:${valPad}; text-align:center; font-weight:900; font-size:${valSize}; line-height:1.25; overflow-wrap:anywhere; box-sizing:border-box;">${escHtml(v)}</div>`).join('')}
+      // المجاميع لكل نوع حركة على حدة (الملغي لا يدخل)
+      const byType = new Map();
+      activeRows.forEach(m => {
+        let t = byType.get(m.type);
+        if (!t) { t = { label: m.typeLabel || MOVEMENT_LABELS[m.type] || m.type, count: 0, cost: 0, sell: 0, hasCost: false, hasSell: false }; byType.set(m.type, t); }
+        t.count++;
+        if (m.cost !== null) { t.cost += m.cost * Math.abs(m.qty); t.hasCost = true; }
+        if (m.sell !== null) { t.sell += m.sell * Math.abs(m.qty); t.hasSell = true; }
+      });
+      const cellsHtml = (pad, fontSize) => {
+        const cell = (v, bg) => `<td style="border:1.5px solid #000; padding:${pad}; text-align:center; font-weight:900; overflow-wrap:anywhere;${bg ? ' background:#eee;' : ''}">${escHtml(v)}</td>`;
+        return `<div class="mov-type-totals" style="margin-top:10px; direction:rtl; break-inside:avoid;">
+          <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:${fontSize};">
+            <thead><tr>${['نوع الحركة', 'عدد الحركات', 'مجموع التكلفة', 'مجموع البيع'].map(h => cell(h, true)).join('')}</tr></thead>
+            <tbody>${[...byType.values()].map(t => `<tr>${cell(t.label)}${cell(String(t.count))}${cell(t.hasCost ? safeMoney(t.cost) : '-')}${cell(t.hasSell ? safeMoney(t.sell) : '-')}</tr>`).join('') || `<tr><td colspan="4" style="border:1.5px solid #000; text-align:center;">لا توجد حركات فعالة</td></tr>`}</tbody>
+          </table>${rows.length > activeRows.length ? `<div style="font-size:${fontSize}; font-weight:bold;">حركات ملغاة غير محسوبة: ${rows.length - activeRows.length}</div>` : ''}
         </div>`;
+      };
       const headPairs = movementsMetaPairs({ ...m2, count: rows.length })
         .concat([['تاريخ الطباعة', formatAppDate(localDateStr()) + ' ' + formatTime12h(localTimeStr())]]);
       const headBoxesHtml = (cols, gap, pad, labelSize, valueSize) => `
@@ -1905,7 +1909,7 @@
             <thead><tr style="background:#eee;">${cols.map(c => `<th style="${PR_TH}">${escHtml(c.header)}</th>`).join('')}</tr></thead>
             <tbody>${rows.map(m => `<tr${m.cancelled ? ' style="color:#dc2626"' : ''}>${cols.map(c => `<td style="${PR_TH}">${escHtml(c.get(m))}</td>`).join('')}</tr>`).join('')}</tbody>
           </table>
-          ${cellsHtml('8px', '6px 4px', '7px 4px', '1em', '1.18em')}
+          ${cellsHtml('6px 4px', '1em')}
           </div>
         </div>`;
       const thermal = typeKey => wrapInvoiceWatermark(`
@@ -1918,7 +1922,7 @@
           <tbody>${rows.map(m => `<tr>${cols.map(c => `<td>${escHtml(c.get(m))}</td>`).join('')}</tr>`).join('')}
           </tbody>
         </table>
-        ${cellsHtml('3px', '3px 2px', '4px 2px', '.8em', '.95em')}
+        ${cellsHtml('3px 1px', '.82em')}
         <div class="tr-footer">***</div>
       `, true, getInvoiceTypeDesign(typeKey));
       return { html, thermal };

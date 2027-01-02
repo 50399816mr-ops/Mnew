@@ -54,7 +54,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node test/fileIO.test.js && node test/reconcile.test.js && node test/dbService.test.js && node test/dbPrimary-qa64.test.js",
+    "test": "node test/fileIO.test.js && node test/reconcile.test.js && node test/dbService.test.js && node test/dbPrimary-qa64.test.js && node test/stockUnits.test.js",
     "dist:payload": "electron-builder --win portable dir",
     "dist:portable": "electron-builder --win portable",
     "dist:dir": "electron-builder --win dir",

@@ -257,6 +257,7 @@
       const activeScreen = document.querySelector('.screen-card.active');
       if (screenId === 'settingsScreen' && activeScreen) previousScreenBeforeSettings = activeScreen.id;
 
+      if (typeof window.mlClearSelections === 'function') window.mlClearSelections();
       document.querySelectorAll('.screen-card').forEach(sec => sec.classList.remove('active'));
       document.getElementById(screenId).classList.add('active');
 

@@ -57,7 +57,7 @@
       applyEditMarginLockUI();
       // Enter ينقل للخلية التالية داخل النافذة
       const ids = [];
-      editRows.forEach((r, n) => ['editBar_', 'editCost_', 'editSell_', 'editFac_', 'editQty_'].forEach(p => ids.push(p + n)));
+      editRows.forEach((r, n) => ['editBar_', 'editFac_', 'editCost_', 'editSell_', 'editQty_'].forEach(p => ids.push(p + n)));
       ids.forEach((id, k) => {
         const el = document.getElementById(id);
         if (!el || el.readOnly) return;

@@ -80,6 +80,7 @@
   document.querySelectorAll('input#dqDate,input#pqDate,input#rqDate').forEach(function(i){enhanceSearch(i,true)});
   document.querySelectorAll('tr.ml-filter-row').forEach(function(tr){
    var head=tr.parentElement.rows[tr.parentElement.rows.length-1];
+   if(!head||head.cells.length!==tr.cells.length)return;
    Array.prototype.forEach.call(tr.cells,function(td,i){
     var th=head&&head.cells[i],inp=td.querySelector('input[type=text],input:not([type])');
     if(th&&inp&&/تاريخ|Date/i.test(th.textContent))enhanceSearch(inp,false)})});
