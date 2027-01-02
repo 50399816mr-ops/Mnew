@@ -216,7 +216,7 @@
       const a4 = joinMultiA4Docs(parts);
       const thermal = typeKey => parts
         .map(x => typeof x.thermal === 'function' ? x.thermal(typeKey) : x.thermal)
-        .join('<div class="tr-page-break"></div>');
+        .join('<div class="tr-doc-gap"></div>');
       openPrintChoiceModal(a4, thermal, true);
     }
     function printReportSalesPeriod() { printReportPeriod('sales'); }
@@ -278,7 +278,7 @@
       const a4 = joinMultiA4Docs(parts);
       const thermal = typeKey => parts
         .map(x => typeof x.thermal === 'function' ? x.thermal(typeKey) : x.thermal)
-        .join('<div class="tr-page-break"></div>');
+        .join('<div class="tr-doc-gap"></div>');
       openPrintChoiceModal(a4, thermal, true);
     }
     function printReportSelected(kind, fromBodyId) {
@@ -339,7 +339,7 @@
         const list = docs.map(d => isSupply ? buildSupplyInvoicePrint(d) : buildSupplierPaymentPrint(d));
         openPrintChoiceModal(joinMultiA4Docs(list), typeKey => list
           .map(x => typeof x.thermal === 'function' ? x.thermal(typeKey) : x.thermal)
-          .join('<div class="tr-page-break"></div>'), true);
+          .join('<div class="tr-doc-gap"></div>'), true);
         return;
       }
       const bodyId = fromBodyId || (kind === 'sales' ? 'reportSalesPeriodBody' : kind === 'returns' ? 'reportReturnsPeriodBody' : kind === 'supplierReturns' ? 'reportSupplierReturnsPeriodBody' : kind === 'exchange' ? 'exchangeReportBody' : 'reportPaymentsPeriodBody');
@@ -358,7 +358,7 @@
       const a4 = joinMultiA4Docs(parts);
       const thermal = typeKey => parts
         .map(x => typeof x.thermal === 'function' ? x.thermal(typeKey) : x.thermal)
-        .join('<div class="tr-page-break"></div>');
+        .join('<div class="tr-doc-gap"></div>');
       openPrintChoiceModal(a4, thermal, true);
     }
     function reportsSummaryRows() {

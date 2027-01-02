@@ -1161,7 +1161,7 @@ ipcMain.handle('print:open-pdf', async (event, payload) => {
     const isRoll = (rollW === 80 || rollW === 58) && rollH > 0;
     const buf = await mainWindow.webContents.printToPDF(isRoll ? {
       printBackground: true, preferCSSPageSize: false,
-      pageSize: { width: rollW / 25.4, height: Math.min(297, Math.max(40, rollH)) / 25.4 }, // qa64: printToPDF يقيس بالبوصة لا الميكرون
+      pageSize: { width: rollW / 25.4, height: Math.min(5000, Math.max(40, rollH)) / 25.4 }, // qa64: printToPDF يقيس بالبوصة لا الميكرون
       margins: { top: 0, bottom: 0, left: 0, right: 0 },
       landscape: false
     } : {
