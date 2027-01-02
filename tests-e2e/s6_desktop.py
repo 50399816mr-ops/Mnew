@@ -15,7 +15,7 @@ for size,label in (('80','80mm'),('58','58mm'),('a4','طابعة عادية')):
     except Exception as e: ck('print %s creates a PDF'%size, False, str(e)[:200])
     subprocess.run('taskkill /F /IM msedge.exe /IM Acrobat.exe',shell=True,capture_output=True)
 closeAll(); relog()
-snap="JSON.stringify([savedInvoices.map(d=>d.invoiceNo),salesReturns.length,exchangeDocs.length,supplyInvoices.length,suppliers.length,unitRecords.map(r=>[r.itemNo,r.qty])])"
+snap="JSON.stringify([savedInvoices.map(d=>d.invoiceNo).sort(),salesReturns.length,exchangeDocs.length,supplyInvoices.length,suppliers.length,unitRecords.map(r=>[r.itemNo,r.qty])])"
 before=J(snap); info=J("electronExport && window.electronExcel ? null : null")
 p2=subprocess.Popen([TARGET]); 
 try: p2.wait(timeout=60); ck('second copy exits by itself', True)
