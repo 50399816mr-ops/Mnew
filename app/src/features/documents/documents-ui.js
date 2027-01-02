@@ -121,6 +121,36 @@ var SUP_PAIRS={dfSupNo:'dfSupName',dfSupName:'dfSupNo',payFormSupNo:'payFormSupN
  invSupNo:'invSupName',invSupName:'invSupNo',jrSupNo:'jrSupName',jrSupName:'jrSupNo',
  udSupNo:'udSupName',udSupName:'udSupNo',
  supSearchCode:'supSearchName',supSearchName:'supSearchCode'};
+// كتابة رقم المورد تُظهر اسمه، وكتابة الاسم تُظهر رقمه، في شاشات البحث والتقارير
+var SUP_AUTO=/^(jr|bal|st|inq|inv|ud|rep|rq|dq|pq)Sup(No|Name)$/;
+document.addEventListener('input',function(e){
+ var el=e.target;if(!el||!el.id||!SUP_AUTO.test(el.id))return;
+ var other=document.getElementById(SUP_PAIRS[el.id]);if(!other)return;
+ delete el.dataset.mlAuto;
+ var isNo=/No$/.test(el.id),v=el.value.trim(),list=typeof suppliers!=='undefined'?suppliers:[],hit=null;
+ if(v&&isNo){
+  var n=(typeof toEnglishDigits==='function')?toEnglishDigits(v):v;
+  hit=list.filter(function(x){return String(x.code)===n})[0];
+ }else if(v){
+  var exact=list.filter(function(x){return String(x.name||'').trim()===v});
+  var starts=exact.length?exact:list.filter(function(x){return String(x.name||'').trim().indexOf(v)===0});
+  if(starts.length===1)hit=starts[0];
+ }
+ // رقم كتبه المستخدم بيده لا يمسحه البحث بالاسم
+ if(!isNo&&other.value&&!other.dataset.mlAuto)return;
+ other.value=hit?String(isNo?hit.name:hit.code):'';
+ if(hit)other.dataset.mlAuto='1';else delete other.dataset.mlAuto;
+},true);
+// خلايا بيانات بشكل خلايا طباعة حركة الأصناف
+function mlMetaBoxes(pairs,cols,small){
+ return '<div class="mov-meta-boxes" style="display:grid;grid-template-columns:repeat('+cols+',minmax(0,1fr));gap:'+(small?'4px':'8px')+';direction:rtl;width:100%;box-sizing:border-box;margin:8px 0">'
+  +pairs.map(function(p){return '<div class="mov-meta-box" style="border:1.5px solid #000;border-radius:6px;padding:'+(small?'4px 2px':'6px 4px')+';text-align:center;box-sizing:border-box;overflow-wrap:anywhere">'
+   +'<div style="font-size:.85em;font-weight:bold;background:#eee;border-radius:4px;padding:2px;margin-bottom:3px">'+esc(p[0])+'</div><div style="font-weight:900">'+esc(p[1])+'</div></div>'}).join('')+'</div>';
+}
+function jrMetaPairs(r,dateTxt){
+ return [['في تاريخ',dateTxt],['الرصيد',r.zero==='nonzero'?'بدون صفر':'الكل'],
+  ['رقم المورد',r.chosen?(r.supNo||'—'):'الكل'],['اسم المورد',r.chosen?(r.supName||'—'):'كل الموردين']];
+}
 function supPairIds(id){
  var pair=SUP_PAIRS[id];if(!pair)return null;
  var isCode=/No$|Code$/.test(id);
@@ -515,8 +545,12 @@ window.r29DoBalancePrint=function(){
  // qa51: مجموع تكلفة الصنف ومجموع بيع كميته قبل رقم/اسم المورد، وصف مجاميع
  // أسفل الجدول تحت كل عمود قابل للجمع — للمعروض بعد الفلترة فقط، والمعاينة
  // والطباعة A4 من نفس HTML فتتطابقان.
+ // الوحدة التي رصيدها صفر لا تُطبع، إلا إذا طُلب «رصيد صفر فقط»
+ if(type!=='zero')rows=rows.filter(function(r){return num(r.u.qty)!==0});
+ var groups=[];
+ rows.forEach(function(r){var g=groups[groups.length-1];if(g&&g.it===r.it)g.rows.push(r);else groups.push({it:r.it,rows:[r]})});
  rows.forEach(function(r){r.costTotal=num(r.u.qty)*num(r.u.cost);r.sellTotal=num(r.u.qty)*num(r.u.sell)});
- var totalQty=rows.reduce(function(a,r){return a+num(r.u.qty)},0);
+ var totalQty=rows.reduce(function(a,r){return a+num(r.u.qty)*(num(r.u.factor)||1)},0);
  var totalCost=rows.reduce(function(a,r){return a+r.costTotal},0);
  var totalSell=rows.reduce(function(a,r){return a+r.sellTotal},0);
  var _bth='border:1px solid #000;padding:4px 3px;background:#d9f99d';
@@ -525,24 +559,24 @@ window.r29DoBalancePrint=function(){
  var html='<div style="direction:rtl;font-family:inherit;color:#000"><h2 style="text-align:center">طباعة الأرصدة</h2>'
  +(supNo||supName?'<div>المورد: '+esc(supNo)+' '+esc(supName)+'</div>':'<div>المورد: الكل</div>')
  +(from||to?'<div>من تاريخ: '+esc(from||'—')+' إلى تاريخ: '+esc(to||'—')+'</div>':'')
- +'<table class="inv-print-table" style="width:100%;border-collapse:collapse;text-align:center;table-layout:fixed;font-size:13px"><colgroup><col style="width:6%"><col style="width:15%"><col style="width:11%"><col style="width:7%"><col style="width:5%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:10%"><col style="width:10%"><col style="width:5%"><col style="width:7%"></colgroup><thead><tr>'
- +['رقم الصنف','اسم الصنف','الباركود','الوحدة','الشد','الرصيد','سعر التكلفة','سعر البيع','مجموع التكلفة','مجموع البيع','رقم المورد','اسم المورد'].map(function(h){return '<th style="'+_bth+'">'+h+'</th>'}).join('')
- +'</tr></thead><tbody>'
- +(rows.map(function(r){return '<tr><td style="'+_bnum+'">'+esc(r.it.itemNo)+'</td><td style="'+_btd+'">'+esc(r.it.name)+'</td><td style="'+_bnum+'">'+esc((r.u.barcodes&&r.u.barcodes[0])||r.u.barcode||'')+'</td><td style="'+_btd+'">'+esc(r.u.label)+'</td><td style="'+_bnum+'">'+esc(r.u.factor)+'</td><td style="'+_bnum+'">'+esc(r.u.qty)+'</td><td style="'+_bnum+'">'+money(r.u.cost)+'</td><td style="'+_bnum+'">'+money(r.u.sell)+'</td><td style="'+_bnum+'">'+money(r.costTotal)+'</td><td style="'+_bnum+'">'+money(r.sellTotal)+'</td><td style="'+_bnum+'">'+esc(r.sup.code||'')+'</td><td style="'+_btd+'">'+esc(r.sup.name||'')+'</td></tr>'}).join('')||'<tr><td colspan="12" style="'+_btd+'">لا توجد أرصدة مطابقة</td></tr>')
- +'</tbody><tfoot><tr style="font-weight:900;background:#d9f99d"><td colspan="5" style="'+_btd+'">المجاميع</td>'
- +'<td style="'+_bnum+'">'+(Math.round(totalQty*1000)/1000)+'</td><td style="'+_btd+'"></td><td style="'+_btd+'"></td>'
- +'<td style="'+_bnum+'">'+money(totalCost)+'</td><td style="'+_bnum+'">'+money(totalSell)+'</td><td style="'+_btd+'"></td><td style="'+_btd+'"></td></tr></tfoot></table>'
- +'<div style="font-weight:900;margin-top:8px">عدد الأصناف: '+rows.length+' — مجموع الكميات: '+(Math.round(totalQty*1000)/1000)+' — مجموع تكلفة الأصناف: '+money(totalCost)+' — مجموع بيع كل الأصناف: '+money(totalSell)+'</div></div>';
+ +'<table class="inv-print-table" style="width:100%;border-collapse:collapse;text-align:center;table-layout:fixed;font-size:13px"><colgroup><col style="width:21%"><col style="width:11%"><col style="width:7%"><col style="width:5%"><col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:10%"><col style="width:10%"><col style="width:5%"><col style="width:7%"></colgroup><thead><tr>'
+ +['رقم واسم الصنف','الباركود','الوحدة','الشد','الرصيد','سعر التكلفة','سعر البيع','مجموع التكلفة','مجموع البيع','رقم المورد','اسم المورد'].map(function(h){return '<th style="'+_bth+'">'+h+'</th>'}).join('')
+ +'</tr></thead>'
+ +(groups.map(function(g){return '<tbody style="break-inside:avoid">'+g.rows.map(function(r,i){return '<tr>'+(i?'':'<td rowspan="'+g.rows.length+'" style="'+_btd+';font-weight:900;vertical-align:middle">'+esc(g.it.itemNo)+' — '+esc(g.it.name)+'</td>')+'<td style="'+_bnum+'">'+esc((r.u.barcodes&&r.u.barcodes[0])||r.u.barcode||'')+'</td><td style="'+_btd+'">'+esc(r.u.label)+'</td><td style="'+_bnum+'">'+esc(r.u.factor)+'</td><td style="'+_bnum+'">'+esc(r.u.qty)+'</td><td style="'+_bnum+'">'+money(r.u.cost)+'</td><td style="'+_bnum+'">'+money(r.u.sell)+'</td><td style="'+_bnum+'">'+money(r.costTotal)+'</td><td style="'+_bnum+'">'+money(r.sellTotal)+'</td><td style="'+_bnum+'">'+esc(r.sup.code||'')+'</td><td style="'+_btd+'">'+esc(r.sup.name||'')+'</td></tr>'}).join('')+'</tbody>'}).join('')
+  ||'<tbody><tr><td colspan="11" style="'+_btd+'">لا توجد أرصدة مطابقة</td></tr></tbody>')
+ +'</table>';
+ var sumPairs=[['عدد الأصناف',groups.length],['مجموع الكميات',(Math.round(totalQty*1000)/1000)+' حبة'],['مجموع التكلفة',money(totalCost)],['مجموع البيع',money(totalSell)]];
+ html+=mlMetaBoxes(sumPairs,4)+'</div>';
  document.getElementById('r23Pop').classList.remove('open');
  // 12 عموداً لا تُقرأ على ورق 58/80: للكاشير بطاقة لكل صنف
  function pair(k,v){return '<tr><td style="text-align:right">'+k+'</td><td>'+v+'</td></tr>'}
  function card(title,body){return '<table class="tr-table"><colgroup><col style="width:55%"><col style="width:45%"></colgroup><thead><tr><th colspan="2">'+title+'</th></tr></thead><tbody>'+body+'</tbody></table>'}
  var thermal='<div class="tr-header"><p class="tr-title">طباعة الأرصدة</p><p class="tr-subtitle">المورد: '+(supNo||supName?esc(supNo)+' '+esc(supName):'الكل')+'</p>'+(from||to?'<p class="tr-subtitle">من '+esc(from||'—')+' إلى '+esc(to||'—')+'</p>':'')+'</div>'
- +(rows.map(function(r){return card(esc(r.it.itemNo)+' — '+esc(r.it.name),
-   pair('الباركود',esc((r.u.barcodes&&r.u.barcodes[0])||r.u.barcode||'-'))+pair('الوحدة × الشد',esc(r.u.label)+' × '+esc(r.u.factor))+pair('الرصيد',esc(r.u.qty))
-   +pair('سعر التكلفة / البيع',money(r.u.cost)+' / '+money(r.u.sell))+pair('مجموع التكلفة',money(r.costTotal))+pair('مجموع البيع',money(r.sellTotal))
-   +pair('المورد',esc(r.sup.code||'')+' '+esc(r.sup.name||'')))}).join('')||'<p>لا توجد أرصدة مطابقة</p>')
- +card('المجاميع',pair('عدد الأصناف',rows.length)+pair('مجموع الكميات',Math.round(totalQty*1000)/1000)+pair('مجموع التكلفة',money(totalCost))+pair('مجموع البيع',money(totalSell)));
+ +(groups.map(function(g){return card(esc(g.it.itemNo)+' — '+esc(g.it.name),g.rows.map(function(r){
+   return pair('الباركود',esc((r.u.barcodes&&r.u.barcodes[0])||r.u.barcode||'-'))+pair('الوحدة × الشد',esc(r.u.label)+' × '+esc(r.u.factor))+pair('الرصيد',esc(r.u.qty))
+   +pair('سعر التكلفة / البيع',money(r.u.cost)+' / '+money(r.u.sell))+pair('مجموع التكلفة',money(r.costTotal))+pair('مجموع البيع',money(r.sellTotal))}).join('')
+   +pair('المورد',esc(g.rows[0].sup.code||'')+' '+esc(g.rows[0].sup.name||'')))}).join('')||'<p>لا توجد أرصدة مطابقة</p>')
+ +mlMetaBoxes(sumPairs,2,true);
  if(typeof printHtmlMulti==='function')printHtmlMulti(html,thermal);else if(typeof openPrintChoiceModal==='function')openPrintChoiceModal(html,thermal,true);
 };
 
@@ -795,18 +829,15 @@ function jrBalancesHtml(r,forPrint,limit){
  var dateTxt=(typeof formatAppDate==='function')?formatAppDate(r.date):r.date;
  var head='<div style="direction:rtl;font-family:inherit;color:#000;background:#fff;padding:8px">'
   +(forPrint?'<h2 style="text-align:center">تقرير الجرد</h2>':'')
-  +'<div style="font-weight:900;margin-bottom:8px">في تاريخ: '+esc(dateTxt)
-  +' — الرصيد: '+(r.zero==='nonzero'?'بدون صفر':'الكل')
-  +(r.chosen?' — رقم المورد: '+esc(r.supNo||'—')+' — اسم المورد: '+esc(r.supName||'—'):' — المورد: الكل')
-  +'</div>';
+  +mlMetaBoxes(jrMetaPairs(r,dateTxt),4);
  var cols=['رقم الصنف','اسم الصنف','الباركود','الوحدة','الشد','الرصيد','سعر التكلفة','سعر البيع','مجموع التكلفة','مجموع البيع','رقم المورد','اسم المورد'];
  var rowHtml=function(x){
   return '<tr><td style="'+tdn+'">'+esc(x.it.itemNo)+'</td><td style="'+td+'">'+esc(x.it.name)+'</td>'
    +'<td style="'+td+'">'+jrCell(x,function(l){return esc(l.barcode)})+'</td>'
    +'<td style="'+td+'">'+jrCell(x,function(l){return esc(l.label)})+'</td><td style="'+td+'">'+jrCell(x,function(l){return esc(l.factor)})+'</td>'
    +'<td style="'+td+'">'+jrCell(x,function(l){return esc(l.qty)})+'</td><td style="'+td+'">'+jrCell(x,function(l){return money(l.cost)})+'</td>'
-   +'<td style="'+td+'">'+jrCell(x,function(l){return money(l.sell)})+'</td><td style="'+tdn+'">'+money(x.costTotal)+'</td>'
-   +'<td style="'+tdn+'">'+money(x.sellTotal)+'</td><td style="'+tdn+'">'+esc(x.sup.code||'')+'</td>'
+   +'<td style="'+td+'">'+jrCell(x,function(l){return money(l.sell)})+'</td><td style="'+td+'">'+jrCell(x,function(l){return money(l.qty*l.cost)})+'</td>'
+   +'<td style="'+td+'">'+jrCell(x,function(l){return money(l.qty*l.sell)})+'</td><td style="'+tdn+'">'+esc(x.sup.code||'')+'</td>'
    +'<td style="'+td+'">'+esc(x.sup.name||'')+'</td></tr>';
  };
  // qa62 (طلب محمد): لا ترويسات موردين كبيرة ولا تكرار للصنف — كل وحدة مرة
@@ -860,14 +891,13 @@ function jrBalancesThermal(r,typeKey){
    +'<td style="'+td+'">'+jrCell(x,function(l){return esc(l.barcode)})+'</td>'
    +'<td style="'+td+'">'+jrCell(x,function(l){return esc(l.label)})+'</td><td style="'+td+'">'+jrCell(x,function(l){return esc(l.factor)})+'</td>'
    +'<td style="'+td+'">'+jrCell(x,function(l){return esc(l.qty)})+'</td><td style="'+td+'">'+jrCell(x,function(l){return money(l.cost)})+'</td>'
-   +'<td style="'+td+'">'+jrCell(x,function(l){return money(l.sell)})+'</td><td style="'+td+'">'+money(x.costTotal)+'</td>'
-   +'<td style="'+td+'">'+money(x.sellTotal)+'</td><td style="'+td+'">'+esc(x.sup.code||'')+'</td>'
+   +'<td style="'+td+'">'+jrCell(x,function(l){return money(l.sell)})+'</td><td style="'+td+'">'+jrCell(x,function(l){return money(l.qty*l.cost)})+'</td>'
+   +'<td style="'+td+'">'+jrCell(x,function(l){return money(l.qty*l.sell)})+'</td><td style="'+td+'">'+esc(x.sup.code||'')+'</td>'
    +'<td style="'+td+'">'+esc(x.sup.name||'')+'</td></tr>';};
  var body=r.rows.length?r.rows.map(rowHtml).join('')
   :'<tr><td colspan="12" style="'+td+'">لا توجد أرصدة مطابقة</td></tr>';
  return '<div style="direction:rtl;color:#000"><div style="text-align:center;font-weight:900;font-size:1.3em">تقرير الجرد</div>'
-  +'<div style="font-weight:900">في تاريخ: '+esc(dateTxt)+' — الرصيد: '+(r.zero==='nonzero'?'بدون صفر':'الكل')
-  +(r.chosen?' — رقم المورد: '+esc(r.supNo||'—')+' — اسم المورد: '+esc(r.supName||'—'):' — المورد: الكل')+'</div>'
+  +mlMetaBoxes(jrMetaPairs(r,dateTxt),2,true)
   +'<table class="inv-print-table jr-print-table" style="width:100%;border-collapse:collapse;text-align:center;table-layout:fixed;font-size:'+fs+'">'
   +'<colgroup><col style="width:7.5%"><col style="width:13%"><col style="width:9.5%"><col style="width:6%"><col style="width:5%"><col style="width:7.5%"><col style="width:8%"><col style="width:8%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:7.5%"><col style="width:11%"></colgroup>'
   +'<thead><tr>'+cols.map(function(h){return '<th style="'+th+'">'+h+'</th>'}).join('')+'</tr></thead>'
