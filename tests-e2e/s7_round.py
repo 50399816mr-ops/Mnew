@@ -85,4 +85,25 @@ J("unitRecords.push({id:'zz1',groupKey:'zz',itemNo:9999,name:'صنف خال',ite
 z=balp('zero'); ck('zero option: only fully empty items, smallest unit', z and any('صنف خال' in x['name'] for x in z) and all(len(x['rows'])==1 and x['rows'][0][1]=='0' for x in z) and not any('حليب فحص' in x['name'] for x in z), z)
 n=balp('nonzero'); ck('nonzero option hides empty items', not any('صنف خال' in x['name'] for x in n) and all(r[1]!='0' for x in n for r in x['rows']), n)
 J("unitRecords.splice(unitRecords.findIndex(r=>r.id=='zz1'),2)")
-relog(); ck('new stock kept after restart', q()[0]+q()[1]*4==31, q())
+ck('no endless animations or blur', J("document.getAnimations().filter(a=>a.effect&&a.effect.getTiming().iterations===Infinity).length")==0 and J("getComputedStyle(document.querySelector('.bg-particles')).backdropFilter")=='none')
+# هامش الربح يبقى بعد الحفظ ولا تظهر رسالة «تعديلات لم تحفظ»
+J(f"unitRecords.filter(r=>r.itemNo=={no}).forEach(r=>{{r.marginLocked=true;r.marginPct=60;r.lastMarginPct=60;(r.supCosts||[]).forEach(c=>c.marginPct=60)}})")
+doc_('supply'); page.fill('#dfSupNo','1'); page.press('#dfSupNo','Tab'); F(0,'itemNo',str(no))
+if not J("document.querySelector('.df-margin-chk').checked"): page.click('.df-margin-chk'); _w(.4)
+F(0,'qty','2'); save(); closeAll()
+ck('margin stays checked after save', J("[draft.lines[0].marginOn,document.querySelector('.df-margin-chk').checked]")==[True,True])
+page.click('#r23Screen button[onclick="r23DocNewBtn()"]'); _w()
+ck('no unsaved popup after save', page.locator('#r28Leave:visible').count()==0 and J("dfDocNo.value")!='', page.locator('#r28Leave:visible').count())
+closeAll()
+# الواجهة الإنجليزية: لا يبقى نص عربي غير ما أدخله المستخدم
+J("getActiveUserPrefs().lang='en';applyLanguageDOM('en')"); _w()
+left="""(()=>{const A=/[\\u0621-\\u064a]/;const mine=[...unitRecords.map(r=>r.name),...suppliers.map(s=>s.name),...users.map(u=>u.username)].filter(Boolean);
+const o=[];const w=document.createTreeWalker(document.querySelector('.screen-card.active'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(e.closest('textarea,script,style')||!e.getClientRects().length)continue;let t=n.nodeValue.trim();mine.sort((a,b)=>b.length-a.length).forEach(m=>t=t.split(m).join(''));if(A.test(t))o.push(t)}return o})()"""
+bad={}
+for js in ["r23Docs('sale')","r23Docs('saleRet')","r23Docs('supRet')","r23Docs('supply')","r23DocNew('supply')","r23InventoryReport()","r23Reports()","r23Storage()","navigateTo('homeScreen')"]:
+    closeAll(); J(js); _w(1); x=J(left)
+    if x: bad[js]=x[:5]
+ck('English interface has no Arabic labels', not bad, bad)
+J("getActiveUserPrefs().lang='ar';applyLanguageDOM('ar')"); J("r23Docs('sale')"); _w()
+ck('Arabic restored after switching back', 'المجموع' in J("document.getElementById('r23Root').innerText"))
+relog(); ck('new stock kept after restart', q()[0]+q()[1]*4==33, q())

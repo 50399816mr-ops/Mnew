@@ -35,4 +35,12 @@ after=J(snap); ck('all data survives closing and reopening', before==after, (bef
 stop()
 start(); login(); doc_('sale'); F(0,'itemNo','1'); F(0,'qty','1'); save(); a=J(snap); stop(); start(); login()
 ck('save then immediate close keeps the document', J(snap)==a, (a,J(snap)))
-shot('after_restart'); stop()
+shot('after_restart')
+# قتل مفاجئ بعد الحفظ مباشرة: لا إغلاق ولا مهلة
+doc_('sale'); F(0,'itemNo','1'); F(0,'qty','1'); save(); a=J(snap)
+subprocess.run('taskkill /F /T /IM Master-Leader*',shell=True,capture_output=True); time.sleep(3)
+try: BR.close()
+except Exception: pass
+start(); login()
+ck('forced kill right after save keeps the document', J(snap)==a, (a,J(snap)))
+stop()
