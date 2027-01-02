@@ -5,13 +5,17 @@ for size,label in (('80','80mm'),('58','58mm'),('a4','طابعة عادية')):
     before=pdfs()
     try:
         closeAll(); J("r23Docs('sale')"); time.sleep(.8)
-        for c in page.locator('#r23Screen .r23-table tbody tr input[type=checkbox]').all()[:2]: c.check()
+        for c in page.locator('#r23Screen .r23-table tbody tr input[type=checkbox]').all()[:(2 if size=='a4' else 40)]: c.check()
         J("r23DocSel()"); page.click('button[onclick="r23DocPrintSel(\'sale\')"]'); time.sleep(.8)
         page.click(f'#printChoiceModal button:has-text("{label}")', timeout=8000); time.sleep(6)
         new=pdfs()-before
         ck('print %s creates a PDF'%size, bool(new) and os.path.getsize(max(new))>3000, (len(new), toast()[:150]))
         for p in new:
             import shutil; shutil.copy(p, os.path.join(OUT,'print_%s.pdf'%size))
+        if size!='a4' and new:
+            import re; data=open(max(new),'rb').read()
+            n=len(re.findall(rb'/Type\s*/Page(?![a-zA-Z])',data)); box=re.findall(rb'/MediaBox\s*\[([^\]]*)\]',data)
+            ck('roll %s is one continuous strip'%size, n==1, (n,box[:2])); print('roll',size,'pages',n,box[:2])
     except Exception as e: ck('print %s creates a PDF'%size, False, str(e)[:200])
     subprocess.run('taskkill /F /IM msedge.exe /IM Acrobat.exe',shell=True,capture_output=True)
 closeAll(); relog()

@@ -74,4 +74,15 @@ ck('inventory print boxes and per-unit totals', d[0]==['في تاريخ','الر
 J("window.__o=printHtmlMulti;printHtmlMulti=(h,t)=>{window.__ph=h}"); J("r29BalancePrint()"); _w(); J("r29DoBalancePrint()"); J("printHtmlMulti=__o"); closeAll()
 d=J("(()=>{const d=document.createElement('div');d.innerHTML=__ph;const g=[...d.querySelectorAll('table tbody')];return {boxes:[...d.querySelectorAll('.mov-meta-box')].map(b=>b.firstChild.textContent+'='+b.lastChild.textContent),names:g.map(b=>b.rows[0].cells[0].textContent),zero:g.flatMap(b=>[...b.rows].map((r,i)=>r.cells[i?3:4].textContent)).filter(x=>x==='0'),items:g.length}})()")
 ck('balance print merged names, no zero units, summary boxes', len(set(d['names']))==len(d['names']) and not d['zero'] and d['boxes'][0]=='عدد الأصناف=%d'%d['items'] and len(d['boxes'])==4, d)
+# طباعة الأرصدة: تجميع الوحدات، ورصيد صفر = الصنف الخالي كله بأصغر وحدة
+def balp(kind):
+    closeAll(); J("window.__o=printHtmlMulti;printHtmlMulti=(h,t)=>{window.__ph=h}"); J("r29BalancePrint()"); _w()
+    page.select_option('#balType',kind); J("r29DoBalancePrint()"); J("printHtmlMulti=__o"); closeAll()
+    return J("(()=>{const d=document.createElement('div');d.innerHTML=__ph;return [...d.querySelectorAll('table tbody')].filter(b=>b.rows[0].cells.length>1).map(b=>({name:b.rows[0].cells[0].textContent,rows:[...b.rows].map((r,i)=>[r.cells[i?1:2].textContent,r.cells[i?3:4].textContent])}))})()")
+d=balp('all'); mine=[x for x in d if 'حليب فحص' in x['name']]
+ck('balance print composes units', len(mine)==1 and mine[0]['rows']==[['باكت','7'],['حبة','3']], mine)
+J("unitRecords.push({id:'zz1',groupKey:'zz',itemNo:9999,name:'صنف خال',itemName:'صنف خال',unitType:'unit',packFactor:1,qty:0,cost:1,sell:2,barcode:'z1'},{id:'zz2',groupKey:'zz',itemNo:9999,name:'صنف خال',itemName:'صنف خال',unitType:'packet',packFactor:6,qty:0,cost:6,sell:12,barcode:'z2'})")
+z=balp('zero'); ck('zero option: only fully empty items, smallest unit', z and any('صنف خال' in x['name'] for x in z) and all(len(x['rows'])==1 and x['rows'][0][1]=='0' for x in z) and not any('حليب فحص' in x['name'] for x in z), z)
+n=balp('nonzero'); ck('nonzero option hides empty items', not any('صنف خال' in x['name'] for x in n) and all(r[1]!='0' for x in n for r in x['rows']), n)
+J("unitRecords.splice(unitRecords.findIndex(r=>r.id=='zz1'),2)")
 relog(); ck('new stock kept after restart', q()[0]+q()[1]*4==31, q())
