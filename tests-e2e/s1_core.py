@@ -16,7 +16,7 @@ ck('stock after restart', J("unitRecords.map(r=>r.qty).join()")=='30,30', J("uni
 ck('both suppliers after restart', J("suppliers.length")==2)
 doc_('sale'); F(0,'itemNo','1'); F(0,'qty','5')
 v=J("[...document.querySelectorAll('#dfBody tr')[0].querySelectorAll('input.r33-mini')].map(i=>i.value)")
-ck('sale shows factor+pieces', v==['2','60'], v); save()
+ck('sale shows factor+unit stock', v==['2','30'], v); save()
 ck('sale deducts', J("unitRecords[0].qty")==25, J("unitRecords[0].qty"))
 doc_('saleRet'); F(0,'itemNo','1'); x=page.locator('#dfBody input[data-field="qty"]').first; x.click(); x.type('7'); x.press('Tab'); time.sleep(.3)
 ck('return >sold locks cursor', J("document.activeElement.dataset.field")=='qty', J("document.activeElement.outerHTML")[:100])

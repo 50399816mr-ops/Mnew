@@ -65,7 +65,7 @@ def section(file):
 exec(open(os.path.join(HERE,'helpers.py'),encoding='utf-8').read())
 try:
     start(); login()
-    for f in ['s1_core.py','s2_suppliers.py','s3_years.py','s4_dates.py','s5_sweep.py']: section(f)
+    for f in ['s1_core.py','s2_suppliers.py','s3_years.py','s4_dates.py','s5_sweep.py','s7_round.py']: section(f)
     if MODE=='exe': section('s6_desktop.py')
 except Exception:
     ck('run completed', False, traceback.format_exc()[-900:])
