@@ -247,3 +247,13 @@
     .top-brand-bar{position:relative !important;top:auto !important;z-index:1 !important}
     .top-brand-bar.top-free{z-index:1 !important}
     .sidebar{top:auto !important;right:8px !important;bottom:8px !important;width:min(var(--sidebar-w,240px),calc(100vw - 16px)) !important;height:min(var(--sidebar-h,calc(100dvh - 16px)),calc(100dvh - 16px)) !important;max-height:calc(100dvh - 16px) !important;box-sizing:border-box;overflow-y:auto;z-index:2147483000 !important}
+
+/* الأداء على أجهزة المحلات: الخلفية المتحركة والتمويه الزجاجي كانا يعيدان رسم
+   الشاشة كلها باستمرار فتتأخر الكتابة. تبقى الألوان نفسها ثابتة بلا حركة */
+.animated-bg { animation: none !important; background-size: 100% 100% !important; }
+.bg-particles::before, .bg-particles::after {
+  animation: none !important; filter: none !important; width: 640px; height: 640px; opacity: .3 !important;
+}
+.bg-particles::before { background: radial-gradient(closest-side, var(--color-purple), transparent) !important; }
+.bg-particles::after { background: radial-gradient(closest-side, var(--color-blue), transparent) !important; }
+*, *::before, *::after { backdrop-filter: none !important; }

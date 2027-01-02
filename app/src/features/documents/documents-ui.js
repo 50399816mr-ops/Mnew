@@ -29,10 +29,13 @@ function marginOf(it){var recs=unitRecords.filter(function(x){return x.groupKey=
   if(v!=null&&isFinite(parseFloat(v)))return Math.round(parseFloat(v)*100)/100}
  return ''}
 // الخروج من أي شاشة يلغي كل تحديد فيها
+// مربعات التحديد فقط؛ مربعات الإعدادات (هامش الربح، الصلاحيات...) بيانات لا تُمس
+var ML_SEL_BOXES='.doc-chk,.df-chk,.inq-chk,.inv-chk,.r23-chk,.rep-chk,.pay-chk,.ud-pick-chk,#udPickAll,.r23-selall,.ml-selall-filter,.sup-sel,#supSelAll,.sup-list-sel,#supListSelAll,.unit-sel,.bulk-chk,.bulk-all';
 window.mlClearSelections=function(){
  try{Object.keys(docCtx||{}).forEach(function(k){if(docCtx[k]&&docCtx[k].selIds)docCtx[k].selIds.clear()});
   if(repCtx&&repCtx.selIds)repCtx.selIds.clear()}catch(e){}
- document.querySelectorAll('.screen-card table input[type=checkbox],.screen-card .unit-sel').forEach(function(c){
+ document.querySelectorAll('.screen-card input[type=checkbox]').forEach(function(c){
+  if(!c.matches(ML_SEL_BOXES))return;
   var was=c.checked;c.checked=false;c.indeterminate=false;
   if(was)c.dispatchEvent(new Event('change',{bubbles:true}));
  });
@@ -2913,7 +2916,7 @@ function init(){
   var cur=document.querySelector('.screen-card.active');
   if(!cur||cur.id===id||cur.id==='r23Screen'||cur.id==='settingsScreen'||cur.id==='loginScreen'||cur.id==='homeScreen')return;
   if(cur.id==='entryScreen'&&!cur.classList.contains('mode-invoice'))try{clearEntryForm(true,'__internal')}catch(e){}
-  cur.querySelectorAll('input[type=checkbox]:checked').forEach(function(c){if(c.closest('tbody,thead')||c.classList.contains('unit-sel')){c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))}});
+  cur.querySelectorAll('input[type=checkbox]:checked').forEach(function(c){if(c.matches(ML_SEL_BOXES)){c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))}});
   cur.querySelectorAll('input[type=text],input:not([type])').forEach(function(i){
    if(i.readOnly||i.disabled||!i.value||cur.id==='entryScreen')return;
    i.value='';i.dispatchEvent(new Event('input',{bubbles:true}))});
