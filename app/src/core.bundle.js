@@ -4712,6 +4712,13 @@ import { exposeCore } from './shared/bridge.js';
       });
     }
 
+    // الانتقال إلى حقل آخر (Tab أو Enter) يغلق قائمة الاقتراح حتى لا تغطي ما تحتها
+    document.addEventListener('focusin', function (e) {
+      document.querySelectorAll('.supplier-suggest-list').forEach(box => {
+        if (!box.parentElement.contains(e.target)) box.style.display = 'none';
+      });
+    });
+
     document.addEventListener('click', function (e) {
       if (!e.target.closest('.field-group')) {
         hideAllSupplierSuggestions();
