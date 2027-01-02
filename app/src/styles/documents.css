@@ -221,7 +221,6 @@ table[data-tbl="docForm_disposal"] td input[data-field="sell"]{padding-left:20px
 /* خلايا العرض الصغيرة: الشد والرصيد */
 table[data-tbl^="docForm_"] input.r33-mini{width:100%;text-align:center;background:#f1f5f9;color:#0f172a;font-weight:800;padding:4px 2px !important}
 table[data-tbl^="docForm_"] input.r33-bad{border:2px solid #dc2626 !important;background:#fee2e2 !important}
-.r33-breakdown{font-size:.72em;font-weight:700;color:#475569;white-space:normal}
 /* رأس الجدول ذو صف البحث يلتصق ككتلة واحدة: كان يغطي أعلى أزرار أول صف */
 thead:has(> tr.ml-filter-row){position:sticky;top:0;z-index:5}
 thead:has(> tr.ml-filter-row) th, thead tr.ml-filter-row td, tr.ml-filter-row + tr th{position:static !important;top:auto !important}
@@ -255,3 +254,5 @@ thead:has(> tr.r23-searchrow){position:sticky;top:0;z-index:5}
 .r23-searchrow .ml-date{min-width:0;width:100%;gap:1px}
 .r23-searchrow .ml-date input{padding-right:2px !important;font-size:13px !important}
 .r23-searchrow button.ml-cal{padding:2px;font-size:13px}
+
+.jr-print-table .jr-ln+.jr-ln{border-top:1px dotted #94a3b8}

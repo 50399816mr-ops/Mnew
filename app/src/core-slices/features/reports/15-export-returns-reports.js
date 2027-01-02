@@ -643,6 +643,12 @@
         || null;
     }
 
+    // الرصيد واحد لكل وحدات الصنف: البيع/الصرف بأي وحدة يكفي ما دام مجموع الحبات
+    // في الصنف كله يكفي، مهما كانت وحدة التوريد (كرتون أو باكت أو حبة)
+    function groupPiecesOf(groupKey) {
+      return unitRecords.reduce((a, r) => r.groupKey === groupKey ? a + (parseFloat(r.qty) || 0) * (parseFloat(r.packFactor) || 1) : a, 0);
+    }
+
     function planStockChange(changes) {
       const per = new Map();
       const missing = [];
@@ -652,11 +658,53 @@
         if (!rec) { missing.push({ line, delta }); return; }
         per.set(rec, (per.get(rec) || 0) + delta);
       });
+      const net = new Map();
+      per.forEach((d, rec) => {
+        net.set(rec.groupKey, (net.get(rec.groupKey) || 0) + d * (parseFloat(rec.packFactor) || 1));
+      });
       const short = [];
       per.forEach((d, rec) => {
-        if (d < 0 && (parseFloat(rec.qty) || 0) + STOCK_EPS < -d) short.push({ rec, need: -d });
+        const n = net.get(rec.groupKey);
+        if (d >= 0 || n >= 0 || short.some(x => x.rec.groupKey === rec.groupKey)) return;
+        const f = parseFloat(rec.packFactor) || 1;
+        const have = groupPiecesOf(rec.groupKey);
+        if (have + n < -1e-6) short.push({ rec, need: r4(-n / f), avail: Math.max(0, Math.floor(have / f + 1e-6)) });
       });
       return { per, missing, short };
+    }
+
+    // وحدة نقص رصيدها تُفك لها الوحدة الأكبر (أو تُجمع من الأصغر) فلا يبقى رصيد سالب
+    function coverDeficit(rec) {
+      const f = parseFloat(rec.packFactor) || 1;
+      let need = -(parseFloat(rec.qty) || 0) * f;
+      if (need <= 1e-6) return;
+      const facOf = r => parseFloat(r.packFactor) || 1;
+      const others = unitRecords.filter(r => r !== rec && r.groupKey === rec.groupKey && (parseFloat(r.qty) || 0) > 0);
+      let surplus = 0;
+      const larger = others.filter(r => facOf(r) > f).sort((a, b) => facOf(a) - facOf(b));
+      const smaller = others.filter(r => facOf(r) <= f).sort((a, b) => facOf(b) - facOf(a));
+      larger.forEach(r => {
+        if (need <= 1e-6) return;
+        const n = Math.min(Math.floor((parseFloat(r.qty) || 0) + 1e-6), Math.ceil(need / facOf(r) - 1e-6));
+        if (n <= 0) return;
+        r.qty = r4((parseFloat(r.qty) || 0) - n);
+        need -= n * facOf(r);
+        if (need < 0) { surplus = -need; need = 0; }
+      });
+      smaller.concat(larger).forEach(r => {
+        if (need <= 1e-6) return;
+        const take = Math.min(parseFloat(r.qty) || 0, need / facOf(r));
+        r.qty = r4((parseFloat(r.qty) || 0) - take);
+        need -= take * facOf(r);
+      });
+      // الفائض من الوحدة المفكوكة يبقى بالوحدة نفسها، وما لا يكملها يذهب لأصغر وحدة
+      const base = unitRecords.filter(r => r.groupKey === rec.groupKey).sort((a, b) => facOf(a) - facOf(b))[0];
+      let whole = Math.floor(surplus / f + 1e-6);
+      const rest = r4(surplus - whole * f);
+      if (rest > 0 && base !== rec) base.qty = r4((parseFloat(base.qty) || 0) + rest / facOf(base));
+      else whole = surplus / f;
+      rec.qty = r4(whole - Math.max(0, need) / f);
+      if (Math.abs(rec.qty) < 1e-6) rec.qty = 0;
     }
 
     function commitStockChange(per) {
@@ -665,6 +713,7 @@
         if (q < 0 && q > -1e-6) q = 0;
         rec.qty = q;
       });
+      per.forEach((d, rec) => { if (d < 0) coverDeficit(rec); });
     }
 
     function saveReturnInvoice() {

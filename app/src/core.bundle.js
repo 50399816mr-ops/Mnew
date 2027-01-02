@@ -1527,7 +1527,9 @@ import { exposeCore } from './shared/bridge.js';
       if (userPrefsMap[key].menuHideSec === undefined || userPrefsMap[key].menuHideSec === null) {
         userPrefsMap[key].menuHideSec = 5;
       }
-      if (!userPrefsMap[key].dateFormat) {
+      // الافتراضي القديم (سنة-شهر-يوم) يتحول إلى يوم/شهر/سنة ما لم يختره المستخدم بنفسه
+      const up = userPrefsMap[key];
+      if (!up.dateFormat || (up.dateFormat === 'YYYY-MM-DD' && !up.dateFormatChosen)) {
         userPrefsMap[key].dateFormat = 'DD/MM/YYYY';
       }
       return userPrefsMap[key];
@@ -1642,9 +1644,11 @@ import { exposeCore } from './shared/bridge.js';
       const toast = document.getElementById('toastBox');
       if (!toast) return;
       toast.textContent = toEnglishDigits(msg);
+      const ts = toastStyleSettings();
+      applyToastStyle(toast, ts);
       toast.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3000);
+      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, ts.seconds * 1000);
     }
 
     function getTodayDate() { return localDateStr(); }
@@ -1735,6 +1739,7 @@ import { exposeCore } from './shared/bridge.js';
       if (!requirePerm('settings.dateFormat')) return;
       const prefs = getActiveUserPrefs();
       prefs.dateFormat = fmt;
+      prefs.dateFormatChosen = true;
       saveAllToLocalStorage();
       syncAllAppDateDisplays();
       renderStorageTable();
@@ -1885,7 +1890,9 @@ import { exposeCore } from './shared/bridge.js';
       }
       if (target.classList && target.classList.contains('enter-next') && !e.shiftKey) {
         e.preventDefault();
-        const nextEl = document.getElementById(target.getAttribute('data-next'));
+        let nextEl = document.getElementById(target.getAttribute('data-next'));
+        // خلية الكمية مخفية في تعريف الأصناف: بعد البيع يعود المؤشر إلى باركود الوحدة
+        if (nextEl && /^entryQty/.test(nextEl.id) && nextEl.offsetParent === null) nextEl = document.getElementById(nextEl.id.replace('Qty', 'Barcode'));
         if (nextEl) { nextEl.focus(); if (nextEl.select) nextEl.select(); }
         return;
       }
@@ -2757,7 +2764,7 @@ import { exposeCore } from './shared/bridge.js';
       langSelect: 'settings.lang', themeSelect: 'settings.theme', fontSelect: 'settings.font',
       menuHideDurationSelect: 'settings.menuHide', dateFormatSelect: 'settings.dateFormat',
       decimalPlacesSelect: 'settings.decimals', bgSelect: 'settings.background',
-      chooseDeviceBgBtn: 'settings.deviceBg', clearDeviceBgBtn: 'settings.deviceBg',
+      chooseDeviceBgBtn: 'settings.deviceBg', clearDeviceBgBtn: 'settings.deviceBg', openToastSettingsBtn: 'settings.colors',
       newUserRole: 'users.changeRole',
       entryBarcodeSearch: 'entry.search', entryItemNo: 'entry.search', entryMarginLock: 'entry.margin',
       entryMarginPct: 'entry.margin',
@@ -3296,6 +3303,7 @@ import { exposeCore } from './shared/bridge.js';
       const activeScreen = document.querySelector('.screen-card.active');
       if (screenId === 'settingsScreen' && activeScreen) previousScreenBeforeSettings = activeScreen.id;
 
+      if (typeof window.mlClearSelections === 'function') window.mlClearSelections();
       document.querySelectorAll('.screen-card').forEach(sec => sec.classList.remove('active'));
       document.getElementById(screenId).classList.add('active');
 
@@ -4169,6 +4177,7 @@ import { exposeCore } from './shared/bridge.js';
       document.getElementById('animatedBg').className = `animated-bg ${prefs.bg || 'bg-aurora'}`;
 
       const customBgEl = document.getElementById('customImageBg');
+      applyBgOpacity(prefs.customBgTransparency);
       if (prefs.customBgImage && String(prefs.customBgImage).length > 900000) prefs.customBgImage = '';
       if (prefs.customBgImage) {
         customBgEl.style.backgroundImage = `url('${prefs.customBgImage}')`;
@@ -4236,6 +4245,88 @@ import { exposeCore } from './shared/bridge.js';
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    // ----- شفافية صورة الخلفية: 0 واضحة، 100 شفافة تماماً -----
+    function bgOpacityValue(v) { const n = Math.round(Number(v)); return isFinite(n) ? Math.min(100, Math.max(0, n)) : 0; }
+    function applyBgOpacity(v) {
+      const n = bgOpacityValue(v);
+      const el = document.getElementById('customImageBg'); if (el) el.style.opacity = String((100 - n) / 100);
+      const r = document.getElementById('bgOpacityRange'); if (r) r.value = String(n);
+      const num = document.getElementById('bgOpacityNum'); if (num) num.value = String(n);
+    }
+    function changeBgOpacity(v, save) {
+      if (!requirePerm('settings.deviceBg')) { applyBgOpacity(getActiveUserPrefs().customBgTransparency); return; }
+      applyBgOpacity(v);
+      if (save) { getActiveUserPrefs().customBgTransparency = bgOpacityValue(v); saveAllToLocalStorage(); }
+    }
+
+    // ----- مظهر رسائل التحذير ومدتها (خاص بالمستخدم) -----
+    const TOAST_DEFAULTS = { seconds: 3, position: 'bottom-left', scale: 100, fontSize: 16, color: '#facc15', bg: '#0f172a' };
+    function toastStyleSettings() {
+      const saved = (typeof getActiveUserPrefs === 'function' && getActiveUserPrefs().toastStyle) || {};
+      return Object.assign({}, TOAST_DEFAULTS, saved);
+    }
+    function applyToastStyle(el, ts) {
+      const k = ts.scale / 100;
+      const st = el.style;
+      st.color = ts.color; st.background = ts.bg; st.borderColor = ts.color;
+      st.fontSize = (ts.fontSize * k) + 'px';
+      st.padding = (13 * k) + 'px ' + (20 * k) + 'px';
+      st.maxWidth = '92vw';
+      st.textAlign = 'center';
+      const [v, h] = ts.position === 'center' ? ['center', 'center'] : ts.position.split('-');
+      st.top = v === 'top' ? '22px' : v === 'center' ? '50%' : 'auto';
+      st.bottom = v === 'bottom' ? '22px' : 'auto';
+      st.left = h === 'left' ? '22px' : h === 'center' ? '50%' : 'auto';
+      st.right = h === 'right' ? '22px' : 'auto';
+      st.width = h === 'center' ? 'max-content' : 'auto';
+      st.transform = 'translate(' + (h === 'center' ? '-50%' : '0') + ',' + (v === 'center' ? '-50%' : '0') + ')';
+    }
+    function fillToastForm(ts) {
+      [['tsSeconds', ts.seconds], ['tsPosition', ts.position], ['tsScale', ts.scale], ['tsFontSize', ts.fontSize], ['tsColor', ts.color], ['tsBg', ts.bg]]
+        .forEach(([id, v]) => { document.getElementById(id).value = String(v); });
+    }
+    function readToastForm() {
+      const num = (id, min, max, d) => { const n = Number(toEnglishDigits(document.getElementById(id).value)); return n > 0 ? Math.min(max, Math.max(min, n)) : d; };
+      return {
+        seconds: num('tsSeconds', 1, 60, TOAST_DEFAULTS.seconds),
+        position: document.getElementById('tsPosition').value || TOAST_DEFAULTS.position,
+        scale: num('tsScale', 60, 250, TOAST_DEFAULTS.scale),
+        fontSize: num('tsFontSize', 10, 48, TOAST_DEFAULTS.fontSize),
+        color: document.getElementById('tsColor').value,
+        bg: document.getElementById('tsBg').value
+      };
+    }
+    function openToastSettingsModal() {
+      if (!requirePerm('settings.colors')) return;
+      fillToastForm(toastStyleSettings());
+      document.getElementById('toastSettingsModal').classList.add('open');
+    }
+    function closeToastSettingsModal() { document.getElementById('toastSettingsModal').classList.remove('open'); }
+    function previewToastSettings() {
+      const ts = readToastForm(), el = document.getElementById('toastBox');
+      el.textContent = '⚠️ هذه رسالة تحذير للتجربة';
+      applyToastStyle(el, ts);
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, ts.seconds * 1000);
+    }
+    function saveToastSettings() {
+      if (!requirePerm('settings.colors')) return;
+      getActiveUserPrefs().toastStyle = readToastForm();
+      saveAllToLocalStorage();
+      fillToastForm(toastStyleSettings());
+      closeToastSettingsModal();
+      SoundFX.save();
+      showToast('✅ تم حفظ إعدادات رسائل التحذير.');
+    }
+    function resetToastSettings() {
+      if (!requirePerm('settings.colors')) return;
+      delete getActiveUserPrefs().toastStyle;
+      saveAllToLocalStorage();
+      fillToastForm(TOAST_DEFAULTS);
+      previewToastSettings();
     }
 
     function clearDeviceBackground() {
@@ -5237,7 +5328,9 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
         current: entryRowKeys[i],
         onPick: key => {
           setEntryRowUnit(i, key);
-          const c = eIn('entryBarcode', i);
+          let c = eIn('entryBarcode', i);
+          // الباركود مكتوب سلفاً: انتقل لما بعد الوحدة
+          if (c && c.value.trim()) { c = eIn('entryFactor', i); if (c.readOnly) c = eIn('entryCost', i); }
           if (c) { c.focus(); c.select && c.select(); }
         },
         onClear: entryRowKeys[i] ? () => clearEntryRow(i) : null
@@ -5247,7 +5340,7 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
     function onEntryUnitKey(e, i) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (e.key === 'Enter' && entryRowKeys[i]) { const c = eIn('entryBarcode', i); c.focus(); c.select && c.select(); }
+        if (e.key === 'Enter' && entryRowKeys[i]) { const f = eIn('entryFactor', i), c = f.readOnly ? eIn('entryCost', i) : f; c.focus(); c.select && c.select(); }
         else openEntryUnitPicker(i);
       }
     }
@@ -7953,7 +8046,7 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
       applyEditMarginLockUI();
       // Enter ينقل للخلية التالية داخل النافذة
       const ids = [];
-      editRows.forEach((r, n) => ['editBar_', 'editCost_', 'editSell_', 'editFac_', 'editQty_'].forEach(p => ids.push(p + n)));
+      editRows.forEach((r, n) => ['editBar_', 'editFac_', 'editCost_', 'editSell_', 'editQty_'].forEach(p => ids.push(p + n)));
       ids.forEach((id, k) => {
         const el = document.getElementById(id);
         if (!el || el.readOnly) return;
@@ -11124,7 +11217,7 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
         cols.push({ key: 'supName', header: 'اسم المورد', get: m => m.supplierName || '—' });
       }
       cols.push({ key: 'date', header: 'تاريخ الحركة', get: m => formatAppDate(m.date) + (m.time ? ' ' + formatTime12h(m.time) : '') });
-      cols.push({ key: 'docNo', header: 'رقم السند', get: m => m.docNo });
+      cols.push({ key: 'docNo', header: 'رقم السند', get: m => String(mlSeq(m.docNo)) });
       cols.push({ key: 'qty', header: 'الكمية', get: m => safeQty(m.qty) });
       cols.push({ key: 'units', header: 'الوحدات', get: m => m.unitsText || getUnitLabel(m.unitType) });
       cols.push({ key: 'cost', header: 'سعر التكلفة', get: m => m.cost === null ? '-' : money2(m.cost) });
@@ -11224,20 +11317,24 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
       const m2 = meta || currentMovementsMeta || { itemNo: '', name: '', type: 'all', supplier: null, from: '', to: '', count: rows.length };
       const cols = movementColumns(m2);
       const activeRows = rows.filter(m => !m.cancelled);
-      const netQty = activeRows.reduce((a, m) => a + (Number(m.qty) || 0), 0);
-      const costTotal = activeRows.reduce((a, m) => a + (m.cost === null ? 0 : m.cost * Math.abs(m.qty)), 0);
-      const sellTotal = activeRows.reduce((a, m) => a + (m.sell === null ? 0 : m.sell * Math.abs(m.qty)), 0);
-      const summaryRows = [
-        ['عدد الحركات الفعالة', String(activeRows.length) + (rows.length > activeRows.length ? ' (وملغي ' + (rows.length - activeRows.length) + ')' : '')],
-        ['صافي الكميات', safeQty(netQty)],
-        ['إجمالي التكلفة', safeMoney(costTotal)],
-        ['إجمالي البيع', safeMoney(sellTotal)]
-      ];
-      const cellsHtml = (gap, namePad, valPad, nameSize, valSize) => `
-        <div class="multi-summary-cells" style="display:grid; grid-template-columns:repeat(${summaryRows.length}, minmax(0,1fr)); gap:${gap}; direction:rtl; width:100%; box-sizing:border-box; margin-top:10px;">
-          ${summaryRows.map(([label]) => `<div class="multi-summary-name" style="border:1.5px solid #000; border-radius:6px; background:#eee; padding:${namePad}; text-align:center; font-weight:bold; font-size:${nameSize}; line-height:1.25; overflow-wrap:anywhere; box-sizing:border-box;">${escHtml(label)}</div>`).join('')}
-          ${summaryRows.map(([, v]) => `<div class="multi-summary-value" style="border:1.5px solid #000; border-radius:6px; padding:${valPad}; text-align:center; font-weight:900; font-size:${valSize}; line-height:1.25; overflow-wrap:anywhere; box-sizing:border-box;">${escHtml(v)}</div>`).join('')}
+      // المجاميع لكل نوع حركة على حدة (الملغي لا يدخل)
+      const byType = new Map();
+      activeRows.forEach(m => {
+        let t = byType.get(m.type);
+        if (!t) { t = { label: m.typeLabel || MOVEMENT_LABELS[m.type] || m.type, count: 0, cost: 0, sell: 0, hasCost: false, hasSell: false }; byType.set(m.type, t); }
+        t.count++;
+        if (m.cost !== null) { t.cost += m.cost * Math.abs(m.qty); t.hasCost = true; }
+        if (m.sell !== null) { t.sell += m.sell * Math.abs(m.qty); t.hasSell = true; }
+      });
+      const cellsHtml = (pad, fontSize) => {
+        const cell = (v, bg) => `<td style="border:1.5px solid #000; padding:${pad}; text-align:center; font-weight:900; overflow-wrap:anywhere;${bg ? ' background:#eee;' : ''}">${escHtml(v)}</td>`;
+        return `<div class="mov-type-totals" style="margin-top:10px; direction:rtl; break-inside:avoid;">
+          <table style="width:100%; border-collapse:collapse; table-layout:fixed; font-size:${fontSize};">
+            <thead><tr>${['نوع الحركة', 'عدد الحركات', 'مجموع التكلفة', 'مجموع البيع'].map(h => cell(h, true)).join('')}</tr></thead>
+            <tbody>${[...byType.values()].map(t => `<tr>${cell(t.label)}${cell(String(t.count))}${cell(t.hasCost ? safeMoney(t.cost) : '-')}${cell(t.hasSell ? safeMoney(t.sell) : '-')}</tr>`).join('') || `<tr><td colspan="4" style="border:1.5px solid #000; text-align:center;">لا توجد حركات فعالة</td></tr>`}</tbody>
+          </table>${rows.length > activeRows.length ? `<div style="font-size:${fontSize}; font-weight:bold;">حركات ملغاة غير محسوبة: ${rows.length - activeRows.length}</div>` : ''}
         </div>`;
+      };
       const headPairs = movementsMetaPairs({ ...m2, count: rows.length })
         .concat([['تاريخ الطباعة', formatAppDate(localDateStr()) + ' ' + formatTime12h(localTimeStr())]]);
       const headBoxesHtml = (cols, gap, pad, labelSize, valueSize) => `
@@ -11257,7 +11354,7 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
             <thead><tr style="background:#eee;">${cols.map(c => `<th style="${PR_TH}">${escHtml(c.header)}</th>`).join('')}</tr></thead>
             <tbody>${rows.map(m => `<tr${m.cancelled ? ' style="color:#dc2626"' : ''}>${cols.map(c => `<td style="${PR_TH}">${escHtml(c.get(m))}</td>`).join('')}</tr>`).join('')}</tbody>
           </table>
-          ${cellsHtml('8px', '6px 4px', '7px 4px', '1em', '1.18em')}
+          ${cellsHtml('6px 4px', '1em')}
           </div>
         </div>`;
       const thermal = typeKey => wrapInvoiceWatermark(`
@@ -11270,7 +11367,7 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
           <tbody>${rows.map(m => `<tr>${cols.map(c => `<td>${escHtml(c.get(m))}</td>`).join('')}</tr>`).join('')}
           </tbody>
         </table>
-        ${cellsHtml('3px', '3px 2px', '4px 2px', '.8em', '.95em')}
+        ${cellsHtml('3px 1px', '.82em')}
         <div class="tr-footer">***</div>
       `, true, getInvoiceTypeDesign(typeKey));
       return { html, thermal };
@@ -11928,6 +12025,12 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
         || null;
     }
 
+    // الرصيد واحد لكل وحدات الصنف: البيع/الصرف بأي وحدة يكفي ما دام مجموع الحبات
+    // في الصنف كله يكفي، مهما كانت وحدة التوريد (كرتون أو باكت أو حبة)
+    function groupPiecesOf(groupKey) {
+      return unitRecords.reduce((a, r) => r.groupKey === groupKey ? a + (parseFloat(r.qty) || 0) * (parseFloat(r.packFactor) || 1) : a, 0);
+    }
+
     function planStockChange(changes) {
       const per = new Map();
       const missing = [];
@@ -11937,11 +12040,53 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
         if (!rec) { missing.push({ line, delta }); return; }
         per.set(rec, (per.get(rec) || 0) + delta);
       });
+      const net = new Map();
+      per.forEach((d, rec) => {
+        net.set(rec.groupKey, (net.get(rec.groupKey) || 0) + d * (parseFloat(rec.packFactor) || 1));
+      });
       const short = [];
       per.forEach((d, rec) => {
-        if (d < 0 && (parseFloat(rec.qty) || 0) + STOCK_EPS < -d) short.push({ rec, need: -d });
+        const n = net.get(rec.groupKey);
+        if (d >= 0 || n >= 0 || short.some(x => x.rec.groupKey === rec.groupKey)) return;
+        const f = parseFloat(rec.packFactor) || 1;
+        const have = groupPiecesOf(rec.groupKey);
+        if (have + n < -1e-6) short.push({ rec, need: r4(-n / f), avail: Math.max(0, Math.floor(have / f + 1e-6)) });
       });
       return { per, missing, short };
+    }
+
+    // وحدة نقص رصيدها تُفك لها الوحدة الأكبر (أو تُجمع من الأصغر) فلا يبقى رصيد سالب
+    function coverDeficit(rec) {
+      const f = parseFloat(rec.packFactor) || 1;
+      let need = -(parseFloat(rec.qty) || 0) * f;
+      if (need <= 1e-6) return;
+      const facOf = r => parseFloat(r.packFactor) || 1;
+      const others = unitRecords.filter(r => r !== rec && r.groupKey === rec.groupKey && (parseFloat(r.qty) || 0) > 0);
+      let surplus = 0;
+      const larger = others.filter(r => facOf(r) > f).sort((a, b) => facOf(a) - facOf(b));
+      const smaller = others.filter(r => facOf(r) <= f).sort((a, b) => facOf(b) - facOf(a));
+      larger.forEach(r => {
+        if (need <= 1e-6) return;
+        const n = Math.min(Math.floor((parseFloat(r.qty) || 0) + 1e-6), Math.ceil(need / facOf(r) - 1e-6));
+        if (n <= 0) return;
+        r.qty = r4((parseFloat(r.qty) || 0) - n);
+        need -= n * facOf(r);
+        if (need < 0) { surplus = -need; need = 0; }
+      });
+      smaller.concat(larger).forEach(r => {
+        if (need <= 1e-6) return;
+        const take = Math.min(parseFloat(r.qty) || 0, need / facOf(r));
+        r.qty = r4((parseFloat(r.qty) || 0) - take);
+        need -= take * facOf(r);
+      });
+      // الفائض من الوحدة المفكوكة يبقى بالوحدة نفسها، وما لا يكملها يذهب لأصغر وحدة
+      const base = unitRecords.filter(r => r.groupKey === rec.groupKey).sort((a, b) => facOf(a) - facOf(b))[0];
+      let whole = Math.floor(surplus / f + 1e-6);
+      const rest = r4(surplus - whole * f);
+      if (rest > 0 && base !== rec) base.qty = r4((parseFloat(base.qty) || 0) + rest / facOf(base));
+      else whole = surplus / f;
+      rec.qty = r4(whole - Math.max(0, need) / f);
+      if (Math.abs(rec.qty) < 1e-6) rec.qty = 0;
     }
 
     function commitStockChange(per) {
@@ -11950,6 +12095,7 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
         if (q < 0 && q > -1e-6) q = 0;
         rec.qty = q;
       });
+      per.forEach((d, rec) => { if (d < 0) coverDeficit(rec); });
     }
 
     function saveReturnInvoice() {
@@ -12922,6 +13068,9 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
         });
         th.appendChild(all);
         headRow.insertBefore(th, headRow.firstChild);
+        // صف البحث يأخذ خلية مقابلة حتى يبقى كل بحث فوق عموده
+        const fr = table.tHead.querySelector('tr.ml-filter-row');
+        if (fr && fr !== headRow) fr.insertBefore(document.createElement('td'), fr.firstChild);
       }
       // تذييل الجدول
       if (table.tFoot) {
@@ -16101,6 +16250,18 @@ exposeCore({
   get applyUserPreferences() { return applyUserPreferences; }, set applyUserPreferences(v) { applyUserPreferences = v; },
   get changeAnimatedBg() { return changeAnimatedBg; }, set changeAnimatedBg(v) { changeAnimatedBg = v; },
   get handleDeviceBgUpload() { return handleDeviceBgUpload; }, set handleDeviceBgUpload(v) { handleDeviceBgUpload = v; },
+  get bgOpacityValue() { return bgOpacityValue; }, set bgOpacityValue(v) { bgOpacityValue = v; },
+  get applyBgOpacity() { return applyBgOpacity; }, set applyBgOpacity(v) { applyBgOpacity = v; },
+  get changeBgOpacity() { return changeBgOpacity; }, set changeBgOpacity(v) { changeBgOpacity = v; },
+  get toastStyleSettings() { return toastStyleSettings; }, set toastStyleSettings(v) { toastStyleSettings = v; },
+  get applyToastStyle() { return applyToastStyle; }, set applyToastStyle(v) { applyToastStyle = v; },
+  get fillToastForm() { return fillToastForm; }, set fillToastForm(v) { fillToastForm = v; },
+  get readToastForm() { return readToastForm; }, set readToastForm(v) { readToastForm = v; },
+  get openToastSettingsModal() { return openToastSettingsModal; }, set openToastSettingsModal(v) { openToastSettingsModal = v; },
+  get closeToastSettingsModal() { return closeToastSettingsModal; }, set closeToastSettingsModal(v) { closeToastSettingsModal = v; },
+  get previewToastSettings() { return previewToastSettings; }, set previewToastSettings(v) { previewToastSettings = v; },
+  get saveToastSettings() { return saveToastSettings; }, set saveToastSettings(v) { saveToastSettings = v; },
+  get resetToastSettings() { return resetToastSettings; }, set resetToastSettings(v) { resetToastSettings = v; },
   get clearDeviceBackground() { return clearDeviceBackground; }, set clearDeviceBackground(v) { clearDeviceBackground = v; },
   get renderThemePresetGrid() { return renderThemePresetGrid; }, set renderThemePresetGrid(v) { renderThemePresetGrid = v; },
   get applyThemePreset() { return applyThemePreset; }, set applyThemePreset(v) { applyThemePreset = v; },
@@ -16535,7 +16696,9 @@ exposeCore({
   get removeLineFromReturn() { return removeLineFromReturn; }, set removeLineFromReturn(v) { removeLineFromReturn = v; },
   get renderCurrentReturnTable() { return renderCurrentReturnTable; }, set renderCurrentReturnTable(v) { renderCurrentReturnTable = v; },
   get findRecForLine() { return findRecForLine; }, set findRecForLine(v) { findRecForLine = v; },
+  get groupPiecesOf() { return groupPiecesOf; }, set groupPiecesOf(v) { groupPiecesOf = v; },
   get planStockChange() { return planStockChange; }, set planStockChange(v) { planStockChange = v; },
+  get coverDeficit() { return coverDeficit; }, set coverDeficit(v) { coverDeficit = v; },
   get commitStockChange() { return commitStockChange; }, set commitStockChange(v) { commitStockChange = v; },
   get saveReturnInvoice() { return saveReturnInvoice; }, set saveReturnInvoice(v) { saveReturnInvoice = v; },
   get printHtmlMulti() { return printHtmlMulti; }, set printHtmlMulti(v) { printHtmlMulti = v; },
@@ -16840,6 +17003,7 @@ exposeCore({
   get UNIT_SCALE_DEFAULT() { return UNIT_SCALE_DEFAULT; },
   get UNIT_SCALE_MIN() { return UNIT_SCALE_MIN; },
   get UNIT_SCALE_MAX() { return UNIT_SCALE_MAX; },
+  get TOAST_DEFAULTS() { return TOAST_DEFAULTS; },
   get THEME_PRESETS() { return THEME_PRESETS; },
   get I18N() { return I18N; },
   get ENTRY_ROWS() { return ENTRY_ROWS; },

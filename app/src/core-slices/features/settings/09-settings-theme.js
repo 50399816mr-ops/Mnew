@@ -404,6 +404,7 @@
       document.getElementById('animatedBg').className = `animated-bg ${prefs.bg || 'bg-aurora'}`;
 
       const customBgEl = document.getElementById('customImageBg');
+      applyBgOpacity(prefs.customBgTransparency);
       if (prefs.customBgImage && String(prefs.customBgImage).length > 900000) prefs.customBgImage = '';
       if (prefs.customBgImage) {
         customBgEl.style.backgroundImage = `url('${prefs.customBgImage}')`;
@@ -471,6 +472,88 @@
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    // ----- شفافية صورة الخلفية: 0 واضحة، 100 شفافة تماماً -----
+    function bgOpacityValue(v) { const n = Math.round(Number(v)); return isFinite(n) ? Math.min(100, Math.max(0, n)) : 0; }
+    function applyBgOpacity(v) {
+      const n = bgOpacityValue(v);
+      const el = document.getElementById('customImageBg'); if (el) el.style.opacity = String((100 - n) / 100);
+      const r = document.getElementById('bgOpacityRange'); if (r) r.value = String(n);
+      const num = document.getElementById('bgOpacityNum'); if (num) num.value = String(n);
+    }
+    function changeBgOpacity(v, save) {
+      if (!requirePerm('settings.deviceBg')) { applyBgOpacity(getActiveUserPrefs().customBgTransparency); return; }
+      applyBgOpacity(v);
+      if (save) { getActiveUserPrefs().customBgTransparency = bgOpacityValue(v); saveAllToLocalStorage(); }
+    }
+
+    // ----- مظهر رسائل التحذير ومدتها (خاص بالمستخدم) -----
+    const TOAST_DEFAULTS = { seconds: 3, position: 'bottom-left', scale: 100, fontSize: 16, color: '#facc15', bg: '#0f172a' };
+    function toastStyleSettings() {
+      const saved = (typeof getActiveUserPrefs === 'function' && getActiveUserPrefs().toastStyle) || {};
+      return Object.assign({}, TOAST_DEFAULTS, saved);
+    }
+    function applyToastStyle(el, ts) {
+      const k = ts.scale / 100;
+      const st = el.style;
+      st.color = ts.color; st.background = ts.bg; st.borderColor = ts.color;
+      st.fontSize = (ts.fontSize * k) + 'px';
+      st.padding = (13 * k) + 'px ' + (20 * k) + 'px';
+      st.maxWidth = '92vw';
+      st.textAlign = 'center';
+      const [v, h] = ts.position === 'center' ? ['center', 'center'] : ts.position.split('-');
+      st.top = v === 'top' ? '22px' : v === 'center' ? '50%' : 'auto';
+      st.bottom = v === 'bottom' ? '22px' : 'auto';
+      st.left = h === 'left' ? '22px' : h === 'center' ? '50%' : 'auto';
+      st.right = h === 'right' ? '22px' : 'auto';
+      st.width = h === 'center' ? 'max-content' : 'auto';
+      st.transform = 'translate(' + (h === 'center' ? '-50%' : '0') + ',' + (v === 'center' ? '-50%' : '0') + ')';
+    }
+    function fillToastForm(ts) {
+      [['tsSeconds', ts.seconds], ['tsPosition', ts.position], ['tsScale', ts.scale], ['tsFontSize', ts.fontSize], ['tsColor', ts.color], ['tsBg', ts.bg]]
+        .forEach(([id, v]) => { document.getElementById(id).value = String(v); });
+    }
+    function readToastForm() {
+      const num = (id, min, max, d) => { const n = Number(toEnglishDigits(document.getElementById(id).value)); return n > 0 ? Math.min(max, Math.max(min, n)) : d; };
+      return {
+        seconds: num('tsSeconds', 1, 60, TOAST_DEFAULTS.seconds),
+        position: document.getElementById('tsPosition').value || TOAST_DEFAULTS.position,
+        scale: num('tsScale', 60, 250, TOAST_DEFAULTS.scale),
+        fontSize: num('tsFontSize', 10, 48, TOAST_DEFAULTS.fontSize),
+        color: document.getElementById('tsColor').value,
+        bg: document.getElementById('tsBg').value
+      };
+    }
+    function openToastSettingsModal() {
+      if (!requirePerm('settings.colors')) return;
+      fillToastForm(toastStyleSettings());
+      document.getElementById('toastSettingsModal').classList.add('open');
+    }
+    function closeToastSettingsModal() { document.getElementById('toastSettingsModal').classList.remove('open'); }
+    function previewToastSettings() {
+      const ts = readToastForm(), el = document.getElementById('toastBox');
+      el.textContent = '⚠️ هذه رسالة تحذير للتجربة';
+      applyToastStyle(el, ts);
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, ts.seconds * 1000);
+    }
+    function saveToastSettings() {
+      if (!requirePerm('settings.colors')) return;
+      getActiveUserPrefs().toastStyle = readToastForm();
+      saveAllToLocalStorage();
+      fillToastForm(toastStyleSettings());
+      closeToastSettingsModal();
+      SoundFX.save();
+      showToast('✅ تم حفظ إعدادات رسائل التحذير.');
+    }
+    function resetToastSettings() {
+      if (!requirePerm('settings.colors')) return;
+      delete getActiveUserPrefs().toastStyle;
+      saveAllToLocalStorage();
+      fillToastForm(TOAST_DEFAULTS);
+      previewToastSettings();
     }
 
     function clearDeviceBackground() {

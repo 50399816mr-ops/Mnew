@@ -522,7 +522,9 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
         current: entryRowKeys[i],
         onPick: key => {
           setEntryRowUnit(i, key);
-          const c = eIn('entryBarcode', i);
+          let c = eIn('entryBarcode', i);
+          // الباركود مكتوب سلفاً: انتقل لما بعد الوحدة
+          if (c && c.value.trim()) { c = eIn('entryFactor', i); if (c.readOnly) c = eIn('entryCost', i); }
           if (c) { c.focus(); c.select && c.select(); }
         },
         onClear: entryRowKeys[i] ? () => clearEntryRow(i) : null
@@ -532,7 +534,7 @@ if(document.readyState!=='loading'){setTimeout(function(){r33LayoutEntryRows();r
     function onEntryUnitKey(e, i) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        if (e.key === 'Enter' && entryRowKeys[i]) { const c = eIn('entryBarcode', i); c.focus(); c.select && c.select(); }
+        if (e.key === 'Enter' && entryRowKeys[i]) { const f = eIn('entryFactor', i), c = f.readOnly ? eIn('entryCost', i) : f; c.focus(); c.select && c.select(); }
         else openEntryUnitPicker(i);
       }
     }

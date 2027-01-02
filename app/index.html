@@ -220,6 +220,12 @@
               <button id="clearDeviceBgBtn" class="btn-yellow" onclick="clearDeviceBackground()" data-i18n="clearDeviceBgBtn">إزالة الصورة</button>
               <input type="file" id="deviceBgInput" accept="image/*" style="display:none;" onchange="handleDeviceBgUpload(event)" />
             </div>
+            <div class="bg-opacity-row">
+              <label for="bgOpacityRange">شفافية الصورة</label>
+              <input type="range" id="bgOpacityRange" min="0" max="100" step="1" value="0" oninput="changeBgOpacity(this.value, false)" onchange="changeBgOpacity(this.value, true)" />
+              <input type="number" id="bgOpacityNum" min="0" max="100" value="0" onchange="changeBgOpacity(this.value, true)" />
+              <small>0 = واضحة تماماً، 100 = شفافة تماماً</small>
+            </div>
           </div>
         </div>
 
@@ -227,6 +233,7 @@
           <div class="settings-btn-rows">
             <div class="settings-btn-row">
               <button id="openUnitScaleBtn" type="button" class="btn-yellow small-natural-btn" title="الافتراضي 75% — النطاق من 30% إلى 300%" onclick="openUnitScaleModal()">📏 حجم خلايا الوحدات</button>
+              <button id="openToastSettingsBtn" type="button" class="btn-yellow natural-btn" onclick="openToastSettingsModal()">🔔 ضبط رسائل التحذير</button>
               <button id="openCustomColorsBtn" class="btn-yellow natural-btn" onclick="openCustomColorsModal()" data-i18n="customColorsBtn">تخصيص ألوان الخلايا</button>
               <button id="openUsersModalBtn" class="btn-yellow natural-btn" onclick="openUsersModal()" data-i18n="usersBtn">المستخدمين</button>
               <button id="editOwnDataBtn" type="button" class="btn-yellow natural-btn" onclick="openEditOwnDataModal()">👤 تعديل بيانات المستخدم</button>
@@ -326,11 +333,11 @@
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblSell1">بيع الوحدة</label>
-            <input type="text" inputmode="decimal" id="entrySell1" class="input-green num-input enter-next" data-next="entryFactor1" />
+            <input type="text" inputmode="decimal" id="entrySell1" class="input-green num-input enter-next" data-next="entryQty1" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblFac1">شد الوحدة</label>
-            <input type="text" inputmode="decimal" id="entryFactor1" class="input-green num-input enter-next" data-next="entryQty1" />
+            <input type="text" inputmode="decimal" id="entryFactor1" class="input-green num-input enter-next" data-next="entryCost1" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblQty1">الكمية المضافة (الوحدة)</label>
@@ -356,11 +363,11 @@
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblSell2">بيع الوحدة</label>
-            <input type="text" inputmode="decimal" id="entrySell2" class="input-green num-input enter-next" data-next="entryFactor2" />
+            <input type="text" inputmode="decimal" id="entrySell2" class="input-green num-input enter-next" data-next="entryQty2" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblFac2">شد الوحدة</label>
-            <input type="text" inputmode="decimal" id="entryFactor2" class="input-green num-input enter-next" data-next="entryQty2" />
+            <input type="text" inputmode="decimal" id="entryFactor2" class="input-green num-input enter-next" data-next="entryCost2" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblQty2">الكمية المضافة (الوحدة)</label>
@@ -386,11 +393,11 @@
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblSell3">بيع الوحدة</label>
-            <input type="text" inputmode="decimal" id="entrySell3" class="input-green num-input enter-next" data-next="entryFactor3" />
+            <input type="text" inputmode="decimal" id="entrySell3" class="input-green num-input enter-next" data-next="entryQty3" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblFac3">شد الوحدة</label>
-            <input type="text" inputmode="decimal" id="entryFactor3" class="input-green num-input enter-next" data-next="entryQty3" />
+            <input type="text" inputmode="decimal" id="entryFactor3" class="input-green num-input enter-next" data-next="entryCost3" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblQty3">الكمية المضافة (الوحدة)</label>
@@ -416,11 +423,11 @@
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblSell4">بيع الوحدة</label>
-            <input type="text" inputmode="decimal" id="entrySell4" class="input-green num-input enter-next" data-next="entryFactor4" />
+            <input type="text" inputmode="decimal" id="entrySell4" class="input-green num-input enter-next" data-next="entryQty4" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblFac4">شد الوحدة</label>
-            <input type="text" inputmode="decimal" id="entryFactor4" class="input-green num-input enter-next" data-next="entryQty4" />
+            <input type="text" inputmode="decimal" id="entryFactor4" class="input-green num-input enter-next" data-next="entryCost4" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblQty4">الكمية المضافة (الوحدة)</label>
@@ -446,11 +453,11 @@
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblSell5">بيع الوحدة</label>
-            <input type="text" inputmode="decimal" id="entrySell5" class="input-green num-input enter-next" data-next="entryFactor5" />
+            <input type="text" inputmode="decimal" id="entrySell5" class="input-green num-input enter-next" data-next="entryQty5" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblFac5">شد الوحدة</label>
-            <input type="text" inputmode="decimal" id="entryFactor5" class="input-green num-input enter-next" data-next="entryQty5" />
+            <input type="text" inputmode="decimal" id="entryFactor5" class="input-green num-input enter-next" data-next="entryCost5" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblQty5">الكمية المضافة (الوحدة)</label>
@@ -476,11 +483,11 @@
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblSell6">بيع الوحدة</label>
-            <input type="text" inputmode="decimal" id="entrySell6" class="input-green num-input enter-next" data-next="entryFactor6" />
+            <input type="text" inputmode="decimal" id="entrySell6" class="input-green num-input enter-next" data-next="entryQty6" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblFac6">شد الوحدة</label>
-            <input type="text" inputmode="decimal" id="entryFactor6" class="input-green num-input enter-next" data-next="entryQty6" />
+            <input type="text" inputmode="decimal" id="entryFactor6" class="input-green num-input enter-next" data-next="entryCost6" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblQty6">الكمية المضافة (الوحدة)</label>
@@ -506,11 +513,11 @@
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblSell7">بيع الوحدة</label>
-            <input type="text" inputmode="decimal" id="entrySell7" class="input-green num-input enter-next" data-next="entryFactor7" />
+            <input type="text" inputmode="decimal" id="entrySell7" class="input-green num-input enter-next" data-next="entryQty7" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblFac7">شد الوحدة</label>
-            <input type="text" inputmode="decimal" id="entryFactor7" class="input-green num-input enter-next" data-next="entryQty7" />
+            <input type="text" inputmode="decimal" id="entryFactor7" class="input-green num-input enter-next" data-next="entryCost7" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblQty7">الكمية المضافة (الوحدة)</label>
@@ -536,11 +543,11 @@
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblSell8">بيع الوحدة</label>
-            <input type="text" inputmode="decimal" id="entrySell8" class="input-green num-input enter-next" data-next="entryFactor8" />
+            <input type="text" inputmode="decimal" id="entrySell8" class="input-green num-input enter-next" data-next="entryQty8" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblFac8">شد الوحدة</label>
-            <input type="text" inputmode="decimal" id="entryFactor8" class="input-green num-input enter-next" data-next="entryQty8" />
+            <input type="text" inputmode="decimal" id="entryFactor8" class="input-green num-input enter-next" data-next="entryCost8" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblQty8">الكمية المضافة (الوحدة)</label>
@@ -566,11 +573,11 @@
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblSell9">بيع الوحدة</label>
-            <input type="text" inputmode="decimal" id="entrySell9" class="input-green num-input enter-next" data-next="entryFactor9" />
+            <input type="text" inputmode="decimal" id="entrySell9" class="input-green num-input enter-next" data-next="entryQty9" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblFac9">شد الوحدة</label>
-            <input type="text" inputmode="decimal" id="entryFactor9" class="input-green num-input enter-next" data-next="entryQty9" />
+            <input type="text" inputmode="decimal" id="entryFactor9" class="input-green num-input enter-next" data-next="entryCost9" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblQty9">الكمية المضافة (الوحدة)</label>
@@ -596,11 +603,11 @@
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblSell10">بيع الوحدة</label>
-            <input type="text" inputmode="decimal" id="entrySell10" class="input-green num-input enter-next" data-next="entryFactor10" />
+            <input type="text" inputmode="decimal" id="entrySell10" class="input-green num-input enter-next" data-next="entryQty10" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblFac10">شد الوحدة</label>
-            <input type="text" inputmode="decimal" id="entryFactor10" class="input-green num-input enter-next" data-next="entryQty10" />
+            <input type="text" inputmode="decimal" id="entryFactor10" class="input-green num-input enter-next" data-next="entryCost10" />
           </div>
           <div class="field-group">
             <label class="field-label" id="entryLblQty10">الكمية المضافة (الوحدة)</label>
@@ -2260,6 +2267,29 @@
 
   <div id="printInvoiceArea"></div>
   <div id="toastBox" class="toast"></div>
+  <div id="toastSettingsModal" class="modal-backdrop">
+    <div class="modal-card toast-settings-card">
+      <div class="page-title-blue">🔔 ضبط رسائل التحذير</div>
+      <div class="toast-settings-grid">
+        <label>مدة بقاء الرسالة (بالثواني)<input type="number" id="tsSeconds" min="1" max="60" /></label>
+        <label>مكان الظهور<select id="tsPosition">
+          <option value="top-right">أعلى اليمين</option><option value="top-center">أعلى الوسط</option><option value="top-left">أعلى اليسار</option>
+          <option value="center">وسط الشاشة</option>
+          <option value="bottom-right">أسفل اليمين</option><option value="bottom-center">أسفل الوسط</option><option value="bottom-left">أسفل اليسار</option>
+        </select></label>
+        <label>حجم الرسالة (%)<input type="number" id="tsScale" min="60" max="250" step="10" /></label>
+        <label>حجم الخط<input type="number" id="tsFontSize" min="10" max="48" /></label>
+        <label>لون الخط<input type="color" id="tsColor" /></label>
+        <label>لون الخلفية<input type="color" id="tsBg" /></label>
+      </div>
+      <div class="actions-row" style="justify-content:center;flex-wrap:wrap;gap:8px">
+        <button type="button" class="btn-yellow" onclick="previewToastSettings()">👁️ تجربة</button>
+        <button type="button" class="btn-yellow" onclick="saveToastSettings()">💾 حفظ</button>
+        <button type="button" class="btn-yellow" onclick="resetToastSettings()">↺ الافتراضي</button>
+        <button type="button" class="btn-yellow" onclick="closeToastSettingsModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
 
 
   <!-- نافذة تعديل شكل الفواتير -->
@@ -2484,7 +2514,7 @@
         </button>
       </div>
       <div class="actions-row" style="justify-content: center;">
-        <button type="button" class="btn-yellow" onclick="closePrintChoiceModal()">إلغاء</button>
+        <button type="button" class="btn-yellow print-cancel-btn" onclick="closePrintChoiceModal()">✖ إلغاء الطباعة</button>
       </div>
     </div>
   </div>

@@ -587,6 +587,9 @@
         });
         th.appendChild(all);
         headRow.insertBefore(th, headRow.firstChild);
+        // صف البحث يأخذ خلية مقابلة حتى يبقى كل بحث فوق عموده
+        const fr = table.tHead.querySelector('tr.ml-filter-row');
+        if (fr && fr !== headRow) fr.insertBefore(document.createElement('td'), fr.firstChild);
       }
       // تذييل الجدول
       if (table.tFoot) {

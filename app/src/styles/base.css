@@ -852,3 +852,12 @@
 
 /* شريط التحذير لا يغطي أزرار النوافذ المفتوحة، ويعود للظهور بعد إغلاقها */
 body:has(.modal-backdrop.open) #persistentWarningBanner, body:has(#r23Pop.open) #persistentWarningBanner { z-index: 0 !important; }
+
+    .bg-opacity-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-weight: 800; }
+    .bg-opacity-row input[type=range] { flex: 1; min-width: 120px; }
+    .bg-opacity-row input[type=number] { width: 70px; text-align: center; }
+    .bg-opacity-row small { width: 100%; opacity: .8; font-weight: 600; }
+    .toast-settings-card { width: min(520px, 100%); }
+    .toast-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    .toast-settings-grid label { display: flex; flex-direction: column; gap: 4px; font-weight: 800; }
+    .toast-settings-grid input, .toast-settings-grid select { height: 38px; width: 100%; border-radius: 8px; text-align: center; font-weight: 700; }

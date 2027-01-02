@@ -19,7 +19,9 @@
       if (userPrefsMap[key].menuHideSec === undefined || userPrefsMap[key].menuHideSec === null) {
         userPrefsMap[key].menuHideSec = 5;
       }
-      if (!userPrefsMap[key].dateFormat) {
+      // الافتراضي القديم (سنة-شهر-يوم) يتحول إلى يوم/شهر/سنة ما لم يختره المستخدم بنفسه
+      const up = userPrefsMap[key];
+      if (!up.dateFormat || (up.dateFormat === 'YYYY-MM-DD' && !up.dateFormatChosen)) {
         userPrefsMap[key].dateFormat = 'DD/MM/YYYY';
       }
       return userPrefsMap[key];
@@ -134,9 +136,11 @@
       const toast = document.getElementById('toastBox');
       if (!toast) return;
       toast.textContent = toEnglishDigits(msg);
+      const ts = toastStyleSettings();
+      applyToastStyle(toast, ts);
       toast.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3000);
+      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, ts.seconds * 1000);
     }
 
     function getTodayDate() { return localDateStr(); }
@@ -227,6 +231,7 @@
       if (!requirePerm('settings.dateFormat')) return;
       const prefs = getActiveUserPrefs();
       prefs.dateFormat = fmt;
+      prefs.dateFormatChosen = true;
       saveAllToLocalStorage();
       syncAllAppDateDisplays();
       renderStorageTable();
@@ -377,7 +382,9 @@
       }
       if (target.classList && target.classList.contains('enter-next') && !e.shiftKey) {
         e.preventDefault();
-        const nextEl = document.getElementById(target.getAttribute('data-next'));
+        let nextEl = document.getElementById(target.getAttribute('data-next'));
+        // خلية الكمية مخفية في تعريف الأصناف: بعد البيع يعود المؤشر إلى باركود الوحدة
+        if (nextEl && /^entryQty/.test(nextEl.id) && nextEl.offsetParent === null) nextEl = document.getElementById(nextEl.id.replace('Qty', 'Barcode'));
         if (nextEl) { nextEl.focus(); if (nextEl.select) nextEl.select(); }
         return;
       }
