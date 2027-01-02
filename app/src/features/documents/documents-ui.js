@@ -535,18 +535,18 @@ window.r29DoBalancePrint=function(){
   if(supNo&&!sups.some(function(x){return String(x.code)===supNo}))return;
   if(supName&&!sups.some(function(x){return match(x.name||'',supName)}))return;
   if(!balInRange(it,from,to))return;
-  it.units.forEach(function(u){
-   if(bc&&!(u.barcodes||[u.barcode]).some(function(b){return String(b)===bc}))return;
-   if(type==='zero'&&num(u.qty)!==0)return;
-   if(type==='nonzero'&&num(u.qty)===0)return;
-   rows.push({it:it,u:u,sup:{code:sups.map(function(x){return x.code}).filter(Boolean).join(' - '),name:sups.map(function(x){return x.name}).filter(Boolean).join(' - ')}});
-  });
+  if(bc&&!it.units.some(function(u){return (u.barcodes||[u.barcode]).some(function(x){return String(x)===bc})}))return;
+  // مثل الجرد: رصيد الصنف يُجمع بالحبة ثم يُركّب من الوحدة الأكبر إلى الأصغر.
+  // الصنف الذي لا رصيد له في كل وحداته يظهر بأصغر وحدة فقط ورصيدها صفر
+  var pieces=Math.round(it.units.reduce(function(a,u){return a+num(u.qty)*(num(u.factor)||1)},0)*1000)/1000;
+  if(type==='zero'&&pieces!==0)return;
+  if(type==='nonzero'&&pieces===0)return;
+  var sup={code:sups.map(function(x){return x.code}).filter(Boolean).join(' - '),name:sups.map(function(x){return x.name}).filter(Boolean).join(' - ')};
+  jrComposeUnits(it,pieces).forEach(function(line){rows.push({it:it,u:line,sup:sup})});
  });
  // qa51: مجموع تكلفة الصنف ومجموع بيع كميته قبل رقم/اسم المورد، وصف مجاميع
  // أسفل الجدول تحت كل عمود قابل للجمع — للمعروض بعد الفلترة فقط، والمعاينة
  // والطباعة A4 من نفس HTML فتتطابقان.
- // الوحدة التي رصيدها صفر لا تُطبع، إلا إذا طُلب «رصيد صفر فقط»
- if(type!=='zero')rows=rows.filter(function(r){return num(r.u.qty)!==0});
  var groups=[];
  rows.forEach(function(r){var g=groups[groups.length-1];if(g&&g.it===r.it)g.rows.push(r);else groups.push({it:r.it,rows:[r]})});
  rows.forEach(function(r){r.costTotal=num(r.u.qty)*num(r.u.cost);r.sellTotal=num(r.u.qty)*num(r.u.sell)});
@@ -1088,7 +1088,7 @@ window.r23UndelPrint=function(){
   a4=head+joinMultiA4Docs(parts)+tail;
   thermal=function(typeKey){return head
    +parts.map(function(x){return typeof x.thermal==='function'?x.thermal(typeKey):x.thermal})
-    .join('<div class="tr-page-break"></div>')+tail};
+    .join('<div class="tr-doc-gap"></div>')+tail};
  }else{
   a4=head+'<div style="text-align:center;font-weight:900">لا توجد سندات ملغية مطابقة</div>'+tail;
   thermal=a4;

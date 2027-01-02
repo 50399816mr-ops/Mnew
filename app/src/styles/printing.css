@@ -282,8 +282,8 @@
     .thermal-receipt table.tr-table tr.tr-name-row + tr td { border-top: none; }
 
     /* كاشير: كل فاتورة تبدأ من أول الصفحة */
-    .thermal-receipt .tr-page-break { break-after: page; page-break-after: always; height: 0; margin: 0; border-top: 2px dashed #000; }
-    @media print { .thermal-receipt .tr-page-break { border: 0; } }
+    /* بين كل سند والذي يليه على الرول: فراغ وخط قص، بلا فصل صفحات */
+    .thermal-receipt .tr-doc-gap { height: 0; margin: 7mm 0; border-top: 2px dashed #000; }
 
 /* زر إلغاء الطباعة: كبير وعريض وواضح في كل البرنامج */
 button.print-cancel-btn, #printChoiceModal .actions-row button.print-cancel-btn {

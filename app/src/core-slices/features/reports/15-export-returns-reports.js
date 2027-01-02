@@ -392,7 +392,7 @@
         const a4 = joinMultiA4Docs(parts);
         const thermal = typeKey => parts
           .map(x => typeof x.thermal === 'function' ? x.thermal(typeKey) : x.thermal)
-          .join('<div class="tr-page-break"></div>');
+          .join('<div class="tr-doc-gap"></div>');
         openPrintChoiceModal(a4, thermal, true);
         return;
       }

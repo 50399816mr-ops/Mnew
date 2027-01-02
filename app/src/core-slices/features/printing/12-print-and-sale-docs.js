@@ -192,7 +192,7 @@
       const a4 = joinMultiA4Docs(all);
       const thermal = typeKey => all
         .map(x => typeof x.thermal === 'function' ? x.thermal(typeKey) : x.thermal)
-        .join('<div class="tr-page-break"></div>');
+        .join('<div class="tr-doc-gap"></div>');
       openPrintChoiceModal(a4, thermal, true);
     }
     function layoutMultiA4Docs(printArea) {
@@ -277,15 +277,9 @@
           printArea.style.cssText = `display:block; position:absolute; left:-10000px; top:0; width:${usableMm}mm; visibility:hidden;`;
           const receipt = printArea.querySelector('.thermal-receipt');
           let hPx = receipt ? receipt.getBoundingClientRect().height : 0;
-          // عدة فواتير: كل واحدة تبدأ أول صفحة، فطول الصفحة على قدر أطولها
-          const breaks = receipt ? receipt.querySelectorAll('.tr-page-break') : [];
-          if (breaks.length) {
-            const box = receipt.getBoundingClientRect();
-            const edges = [box.top, ...Array.from(breaks, b => b.getBoundingClientRect().top), box.bottom];
-            hPx = Math.max(...edges.slice(1).map((y, i) => y - edges[i]));
-          }
           printArea.setAttribute('style', prevStyle);
-          const hMm = Math.min(297, Math.max(40, Math.ceil(hPx * 25.4 / 96) + capM(td.marginBottom) + 3)); // qa64: طول صفحة ضمن نطاق PDF، والطويل يتقسم صفحات رول
+          // الرول شريط متصل: ورقة واحدة بطول المحتوى كله (حد ملف PDF نحو 5 أمتار)
+          const hMm = Math.min(5000, Math.max(40, Math.ceil(hPx * 25.4 / 96) + capM(td.marginBottom) + 3));
           window.__lastRollHeightMm = hMm;
           _injectDynamicPageRule(`@media print { @page { size: ${pageWidth} ${hMm}mm; margin: ${invoicePageMarginsCss(typeKey)}; } }`);
         } catch (e) {
